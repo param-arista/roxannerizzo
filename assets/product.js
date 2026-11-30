@@ -10,6 +10,95 @@
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
   const scrollBehavior = () => (reducedMotion.matches ? 'auto' : 'smooth');
 
+  /* ---------- Gallery: slide background = the image's own edge colors ----------
+   * Section setting "Match image background". Each edge of the photo is read
+   * on its own (top, bottom, left, right). When the photo leaves space above
+   * and below it, the top half of the slide takes the top edge's color and
+   * the bottom half the bottom edge's; space at the sides uses left/right.
+   * So a photo with a grey wall on top and a white floor below blends in at
+   * both ends. Images from another domain can't be read (tainted canvas):
+   * they keep the section's image background color. */
+  const SAMPLE = 64; // the photo is scaled down to 64×64 before reading
+  const STRIP = 2; // rows/columns read at each edge
+
+  const readEdges = (img) => {
+    const canvas = document.createElement('canvas');
+    canvas.width = SAMPLE;
+    canvas.height = SAMPLE;
+    const ctx = canvas.getContext('2d', { willReadFrequently: true });
+    ctx.drawImage(img, 0, 0, SAMPLE, SAMPLE);
+    const { data } = ctx.getImageData(0, 0, SAMPLE, SAMPLE); // throws if cross-origin
+
+    // Median of each channel: a stray shadow or logo pixel doesn't skew it
+    const median = (values) => {
+      values.sort((a, b) => a - b);
+      return values[Math.floor(values.length / 2)];
+    };
+    const colorOf = (inStrip) => {
+      const r = [];
+      const g = [];
+      const b = [];
+      for (let y = 0; y < SAMPLE; y += 1) {
+        for (let x = 0; x < SAMPLE; x += 1) {
+          if (!inStrip(x, y)) continue;
+          const i = (y * SAMPLE + x) * 4;
+          if (data[i + 3] < 200) continue; // transparent pixel
+          r.push(data[i]);
+          g.push(data[i + 1]);
+          b.push(data[i + 2]);
+        }
+      }
+      return r.length ? `rgb(${median(r)} ${median(g)} ${median(b)})` : null;
+    };
+
+    return {
+      top: colorOf((x, y) => y < STRIP),
+      bottom: colorOf((x, y) => y >= SAMPLE - STRIP),
+      left: colorOf((x) => x < STRIP),
+      right: colorOf((x) => x >= SAMPLE - STRIP),
+    };
+  };
+
+  // Space above/below or at the sides? Depends on the photo's shape vs the frame's
+  const paintSlide = (img) => {
+    const slide = img.closest('.product__slide');
+    const edges = img._edges;
+    if (!slide || !edges || !img.clientWidth || !img.clientHeight) return;
+    const photoRatio = img.naturalWidth / img.naturalHeight;
+    const frameRatio = img.clientWidth / img.clientHeight;
+    const [first, second, direction] =
+      photoRatio > frameRatio
+        ? [edges.top, edges.bottom, 'to bottom'] // wider photo: space above and below
+        : [edges.left, edges.right, 'to right']; // taller photo: space at the sides
+    if (!first || !second) return;
+    slide.style.backgroundColor = first;
+    // Hard split at 50%: the seam sits behind the photo, so it never shows
+    slide.style.backgroundImage =
+      first === second ? '' : `linear-gradient(${direction}, ${first} 50%, ${second} 50%)`;
+  };
+
+  const matchSlideBackgrounds = (gallery) => {
+    if (!gallery.closest('[data-match-media-bg]')) return;
+    const images = [...gallery.querySelectorAll('.product__slide img')];
+    images.forEach((img) => {
+      const read = () => {
+        try {
+          img._edges = readEdges(img);
+          paintSlide(img);
+        } catch (error) {
+          // cross-origin image: keep the default background
+        }
+      };
+      if (img.complete && img.naturalWidth) read();
+      else img.addEventListener('load', read, { once: true });
+    });
+    // The frame changes shape with the window (desktop ↔ phone): repaint
+    const track = gallery.querySelector('[data-gallery-track]');
+    if (track && 'ResizeObserver' in window) {
+      new ResizeObserver(() => images.forEach(paintSlide)).observe(track);
+    }
+  };
+
   /* ---------- <media-gallery> ---------- */
   if (!customElements.get('media-gallery')) {
     customElements.define(
@@ -21,6 +110,7 @@
           this.thumbs = this.querySelector('[data-gallery-thumbs]');
           this.prev = this.querySelector('[data-gallery-prev]');
           this.next = this.querySelector('[data-gallery-next]');
+          matchSlideBackgrounds(this);
           if (this.slides.length < 2) return;
 
           if (this.thumbs) {

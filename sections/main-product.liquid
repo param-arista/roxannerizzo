@@ -52,6 +52,9 @@
   class="section product product--fit-{{ section.settings.media_fit | default: 'contain' }}"
   data-section-id="{{ section.id }}"
   data-product-url="{{ product.url }}"
+  {% unless section.settings.media_match_background == false %}
+    data-match-media-bg
+  {% endunless %}
   style="--media-ratio: {{ media_ratio }}; --media-max-h: {{ section.settings.media_max_height | default: 620 }}px; --media-max-h-mobile: {{ section.settings.media_max_height_mobile | default: 420 }}px;{% if section.settings.media_background != blank %} --media-bg: {{ section.settings.media_background }};{% endif %}{% if section.settings.media_border_width > 0 %} --media-border: {{ section.settings.media_border_width }}px solid {{ section.settings.media_border_color | default: '#E1DCD6' }};{% endif %} --media-radius: {{ section.settings.media_radius | default: 4 }}px;"
   aria-label="{{ product.title | escape }}"
 >
@@ -486,6 +489,13 @@
       "label": "Image background",
       "info": "Behind the product images. Leave empty to use the theme's card color.",
       "default": "#FFFFFF"
+    },
+    {
+      "type": "checkbox",
+      "id": "media_match_background",
+      "label": "Match image background",
+      "info": "Fills the space beside each image with the color of that image's own edges, so the photo blends into the frame. Off = use the Image background color above.",
+      "default": true
     },
     {
       "type": "range",
