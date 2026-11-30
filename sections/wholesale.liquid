@@ -121,7 +121,7 @@
     id="{{ form_section_id }}"
     tabindex="-1"
     aria-labelledby="{{ form_title_id }}"
-    style="--ws-card-bg: {{ card_bg }}; --ws-card-radius: {{ st.form_card_radius | default: 8 }}px;{% if has_form_bg %} --ws-band-bg: {{ form_bg }};{% endif %}{% if st.form_overlay > 0 %} --ws-band-overlay: {{ st.form_overlay | divided_by: 100.0 }};{% endif %}"
+    style="--ws-card-bg: {{ card_bg }}; --ws-card-radius: {{ st.form_card_radius | default: 8 }}px; --ws-card-width: {{ st.form_card_width | default: 530 }}px;{% if has_form_bg %} --ws-band-bg: {{ form_bg }};{% endif %}{% if st.form_overlay > 0 %} --ws-band-overlay: {{ st.form_overlay | divided_by: 100.0 }};{% endif %}"
   >
     {%- if st.form_background_image != blank -%}
       <div class="rr-ws-form-section__bg" aria-hidden="true">
@@ -360,6 +360,17 @@
       "unit": "px",
       "label": "Card corner radius",
       "default": 8
+    },
+    {
+      "type": "range",
+      "id": "form_card_width",
+      "min": 400,
+      "max": 800,
+      "step": 10,
+      "unit": "px",
+      "label": "Card width",
+      "info": "Match it to your form's width (Shopify Forms: about 530px).",
+      "default": 530
     }
   ],
   "blocks": [

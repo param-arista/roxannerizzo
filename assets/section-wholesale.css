@@ -285,7 +285,12 @@
   scroll-margin-top: calc(var(--header-height, 5rem) + 1.5rem);
 }
 
+/* The card hugs the app's form: Shopify Forms keeps its fields ~450px wide
+   and centred, so the card is that wide plus its padding (setting
+   "Card width"), centred in its column */
 .rr-ws-form-section--card .rr-ws-app {
+  justify-self: center;
+  width: min(100%, var(--ws-card-width, 33rem));
   padding: clamp(1.5rem, 3vw, 2.5rem) clamp(1.25rem, 3vw, 2.5rem);
   border-radius: var(--ws-card-radius, 8px);
   background-color: var(--ws-card-bg, #fff);
