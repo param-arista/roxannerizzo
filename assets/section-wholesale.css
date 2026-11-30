@@ -1,0 +1,372 @@
+/**
+ * Wholesale page (sections/wholesale.liquid): hero, steps, enquiry form.
+ * Fonts: only the theme's own. Headings get the theme heading font from
+ * critical.css (h1–h6); everything else, form fields included, inherits
+ * the body font. Colors come from the theme settings (accent, foreground,
+ * muted, section alt), so the page follows any color change in the editor.
+ */
+.rr-wholesale {
+  --rr-brown: var(--color-accent);
+  --rr-ink: var(--color-foreground);
+  --rr-ink-soft: color-mix(in srgb, var(--color-foreground) 80%, transparent);
+  --rr-sand: var(--color-section-alt, var(--color-card));
+  --rr-line: color-mix(in srgb, var(--color-foreground) 22%, transparent);
+  --rr-error: #b3261e;
+  color: var(--rr-ink);
+}
+
+.rr-wholesale *,
+.rr-wholesale *::before,
+.rr-wholesale *::after {
+  box-sizing: border-box;
+}
+
+/* ---------- Shared ---------- */
+.rr-ws-eyebrow {
+  margin: 0 0 0.875rem;
+  font-size: 0.75rem;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  color: var(--rr-brown);
+}
+
+.rr-ws-eyebrow--center,
+.rr-ws-heading--center {
+  text-align: center;
+}
+
+.rr-ws-heading {
+  margin: 0 0 1.125rem;
+  font-size: clamp(1.75rem, 3.2vw, 2.625rem);
+  line-height: 1.1;
+  text-transform: uppercase;
+  color: var(--rr-brown);
+}
+
+.rr-ws-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 3rem;
+  padding: 1rem 2.125rem;
+  border: 1px solid var(--rr-brown);
+  border-radius: var(--style-border-radius-buttons, 0);
+  background: var(--rr-brown);
+  color: var(--color-accent-text, #fff);
+  font-family: inherit;
+  font-size: 0.8125rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+
+.rr-ws-button:hover {
+  border-color: #000;
+  background: #000;
+  color: #fff;
+}
+
+.rr-ws-button:focus-visible {
+  outline: 2px solid var(--rr-ink);
+  outline-offset: 3px;
+}
+
+/* ---------- Hero ---------- */
+.rr-ws-hero {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  min-height: 32.5rem;
+  background: var(--rr-sand);
+}
+
+.rr-ws-hero--no-image {
+  grid-template-columns: 1fr;
+  min-height: 0;
+}
+
+.rr-ws-hero__content {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+  padding: 4rem 3.5rem 4rem max(var(--page-margin, 1.5rem), 6vw);
+}
+
+.rr-ws-hero--no-image .rr-ws-hero__content {
+  align-items: center;
+  padding-inline: var(--page-margin, 1.5rem);
+  text-align: center;
+}
+
+.rr-ws-hero__title {
+  margin: 0 0 1rem;
+  max-width: 14ch;
+  font-size: clamp(2.125rem, 4.2vw, 3.625rem);
+  line-height: 1.05;
+  text-transform: uppercase;
+  color: var(--rr-brown);
+}
+
+.rr-ws-hero--no-image .rr-ws-hero__title {
+  max-width: 22ch;
+}
+
+.rr-ws-hero__lead {
+  margin: 0 0 0.75rem;
+  font-size: 1.25rem;
+}
+
+.rr-ws-hero__text {
+  margin: 0 0 2rem;
+  max-width: 46ch;
+  font-size: 1rem;
+  line-height: 1.7;
+  color: var(--rr-ink-soft);
+}
+
+.rr-ws-hero__text > * + * {
+  margin-block-start: 0.75em;
+}
+
+.rr-ws-hero__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1.125rem 1.75rem;
+}
+
+.rr-ws-hero__media {
+  position: relative;
+  overflow: hidden;
+}
+
+.rr-ws-hero__image {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Image fit = Show the whole image: the image keeps its own shape and sets
+   the hero's height; the text is centred beside it. Nothing is cropped. */
+.rr-ws-hero--fit-full {
+  min-height: 0;
+  align-items: stretch;
+}
+
+.rr-ws-hero--fit-full .rr-ws-hero__media {
+  align-self: center;
+}
+
+.rr-ws-hero--fit-full .rr-ws-hero__image {
+  position: static;
+  height: auto;
+}
+
+/* ---------- Steps ---------- */
+.rr-ws-steps {
+  max-width: calc(var(--page-width, 1180px) + var(--page-margin, 1.5rem) * 2);
+  margin: 0 auto;
+  padding: 5.5rem var(--page-margin, 1.5rem);
+}
+
+.rr-ws-steps__list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+  gap: 2.5rem;
+  margin: 3rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.rr-ws-step {
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--rr-line);
+}
+
+.rr-ws-step__number {
+  display: block;
+  margin-bottom: 0.875rem;
+  font-size: 0.875rem;
+  letter-spacing: 0.14em;
+  color: var(--rr-brown);
+}
+
+.rr-ws-step__title {
+  margin: 0 0 0.625rem;
+  font-size: 1.25rem;
+  color: var(--rr-ink);
+}
+
+.rr-ws-step__text {
+  margin: 0;
+  font-size: 0.9375rem;
+  line-height: 1.7;
+  color: var(--rr-ink-soft);
+}
+
+/* ---------- Form ---------- */
+/* Full-width band (settings: background color / image / overlay); the
+   content inside keeps the page width */
+.rr-ws-form-section {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border-top: 1px solid var(--rr-line);
+  background-color: var(--ws-band-bg, transparent);
+  /* the hero button jumps here; keep it clear of a sticky header */
+  scroll-margin-top: var(--header-height, 5rem);
+}
+
+.rr-ws-form-section--band {
+  border-top: 0;
+}
+
+.rr-ws-form-section:focus {
+  outline: none; /* focused only to move keyboard/screen reader position */
+}
+
+.rr-ws-form-section__bg {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+}
+
+.rr-ws-form-section__bg img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Overlay: the band color laid over the image at the chosen strength */
+.rr-ws-form-section__bg::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-color: var(--ws-band-bg, transparent);
+  opacity: var(--ws-band-overlay, 0);
+}
+
+.rr-ws-form-section__inner {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  align-items: center;
+  gap: clamp(2.5rem, 5vw, 4.5rem);
+  max-width: calc(var(--page-width, 1180px) + var(--page-margin, 1.5rem) * 2);
+  margin: 0 auto;
+  padding: clamp(3.5rem, 6vw, 5.5rem) var(--page-margin, 1.5rem);
+}
+
+.rr-ws-divider {
+  display: block;
+  width: 2.75rem;
+  height: 1px;
+  margin: 0.25rem 0 1.25rem;
+  background-color: var(--rr-brown);
+}
+
+.rr-ws-form-section__text {
+  margin: 0;
+  max-width: 38ch;
+  font-size: 1rem;
+  line-height: 1.7;
+  color: var(--rr-ink-soft);
+}
+
+/* App form (Shopify Forms): the app styles its own fields; here it gets
+   the column width, the jump offset and (setting) a card around it */
+.rr-ws-app {
+  min-width: 0;
+  scroll-margin-top: calc(var(--header-height, 5rem) + 1.5rem);
+}
+
+.rr-ws-form-section--card .rr-ws-app {
+  padding: clamp(1.5rem, 3vw, 2.5rem) clamp(1.25rem, 3vw, 2.5rem);
+  border-radius: var(--ws-card-radius, 8px);
+  background-color: var(--ws-card-bg, #fff);
+  box-shadow: 0 10px 30px rgb(0 0 0 / 0.08), 0 1px 3px rgb(0 0 0 / 0.06);
+}
+
+.rr-ws-app__block + .rr-ws-app__block {
+  margin-block-start: 2rem;
+}
+
+/* ---------- Tablet ---------- */
+@media (max-width: 989px) {
+  .rr-ws-hero {
+    grid-template-columns: 1fr;
+    min-height: 0;
+  }
+
+  .rr-ws-hero__media {
+    order: -1;
+    height: 20rem;
+  }
+
+  .rr-ws-hero--fit-full .rr-ws-hero__media {
+    height: auto;
+  }
+
+  .rr-ws-hero__content {
+    align-items: stretch;
+    padding: 2.75rem var(--page-margin, 1.25rem) 3.25rem;
+  }
+
+  /* Tablet and phone: text uses the full width (no line-length caps) */
+  .rr-ws-hero__title,
+  .rr-ws-hero--no-image .rr-ws-hero__title,
+  .rr-ws-hero__text,
+  .rr-ws-form-section__text {
+    max-width: none;
+  }
+
+  .rr-ws-hero__actions {
+    align-self: flex-start;
+  }
+
+  .rr-ws-steps {
+    padding-block: 4rem;
+  }
+
+  .rr-ws-steps__list {
+    grid-template-columns: 1fr;
+    gap: 1.75rem;
+    margin-top: 2.25rem;
+  }
+
+  .rr-ws-form-section__inner {
+    grid-template-columns: 1fr;
+    gap: 2rem;
+    padding-block: 3.5rem;
+  }
+}
+
+/* ---------- Mobile ---------- */
+@media (max-width: 600px) {
+  .rr-ws-hero__media {
+    height: 16.25rem;
+  }
+
+  .rr-ws-hero--fit-full .rr-ws-hero__media {
+    height: auto;
+  }
+
+  .rr-ws-hero__actions {
+    flex-direction: column;
+    align-items: stretch;
+    align-self: stretch;
+    width: 100%;
+    text-align: center;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rr-ws-button {
+    transition: none;
+  }
+}

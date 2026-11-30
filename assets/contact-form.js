@@ -2,12 +2,17 @@
  * Contact form validation (sections/contact-feature.liquid).
  * Checks each field on blur and on submit, shows a message under the field,
  * and only lets the form post to Shopify once everything is valid.
- * Error texts come from the JSON block inside the form (locales/en.default.json).
+ * Error texts come from the JSON block inside the form.
+ *
+ * Name, email, phone and message have their own rules. Any other field
+ * (contact[Business name], a <select>, …) is checked only for being filled
+ * in, and only when it has the `required` attribute.
  */
 (() => {
   const NAME_PATTERN = /^[\p{L}][\p{L}\s.'-]*$/u;
   const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
   const MESSAGE_MAX = 1000;
+  const FORMS = '.contact-feature__form';
 
   const rules = {
     name(value, t) {
@@ -32,8 +37,15 @@
     },
   };
 
-  // contact[name] -> name
-  const keyOf = (field) => (field.name.match(/^contact\[(\w+)\]$/) || [])[1];
+  // Every other required field: just has to be filled in
+  const requiredRule = (value, t, field) => {
+    if (value) return '';
+    return field.dataset.errorRequired || t.required || t.nameRequired;
+  };
+
+  // contact[name] -> name, contact[Business name] -> Business name
+  const keyOf = (field) => (field.name.match(/^contact\[([^\]]+)\]$/) || [])[1];
+  const ruleOf = (field) => rules[keyOf(field)] || (field.required ? requiredRule : null);
 
   const init = (form) => {
     if (form.dataset.validateReady) return;
@@ -43,17 +55,17 @@
     try {
       t = JSON.parse(form.querySelector('[data-contact-messages]').textContent);
     } catch (e) {
-      return; // without messages, fall back to Shopify's own validation
+      return; // without messages, fall back to the browser's own validation
     }
 
     const summary = form.querySelector('[data-error-summary]');
     const submit = form.querySelector('[type="submit"]');
-    const fields = [...form.querySelectorAll('input, textarea')].filter((f) => rules[keyOf(f)]);
+    const fields = [...form.querySelectorAll('input:not([type="hidden"]), textarea, select')].filter(ruleOf);
 
     const check = (field) => {
       const key = keyOf(field);
-      const message = rules[key](field.value.trim(), t);
-      const slot = form.querySelector(`[data-error-for="${key}"]`);
+      const message = ruleOf(field)(field.value.trim(), t, field);
+      const slot = form.querySelector(`[data-error-for="${CSS.escape(key)}"]`);
       field.classList.toggle('is-invalid', Boolean(message));
       if (message) field.setAttribute('aria-invalid', 'true');
       else field.removeAttribute('aria-invalid');
@@ -70,12 +82,14 @@
         if (field.value.trim() || field.dataset.touched) check(field);
         field.dataset.touched = 'true';
       });
-      field.addEventListener('input', () => {
+      const recheck = () => {
         if (field.classList.contains('is-invalid')) {
           check(field);
           if (summary && !form.querySelector('.is-invalid')) summary.hidden = true;
         }
-      });
+      };
+      field.addEventListener('input', recheck);
+      field.addEventListener('change', recheck); // <select>
     });
 
     form.addEventListener('submit', (event) => {
@@ -91,7 +105,9 @@
       }
       if (summary) summary.hidden = true;
       // Trim values and stop double submits
-      fields.forEach((field) => (field.value = field.value.trim()));
+      fields.forEach((field) => {
+        if (field.tagName !== 'SELECT') field.value = field.value.trim();
+      });
       if (submit) {
         submit.disabled = true;
         submit.setAttribute('aria-busy', 'true');
@@ -101,12 +117,14 @@
     });
   };
 
-  const initAll = () => document.querySelectorAll('.contact-feature__form').forEach(init);
+  const initAll = () => document.querySelectorAll(FORMS).forEach(init);
 
   // Coming back to the page from the browser cache: re-enable the button
   window.addEventListener('pageshow', (event) => {
     if (!event.persisted) return;
-    document.querySelectorAll('.contact-feature__form [type="submit"][aria-busy]').forEach((button) => {
+    document.querySelectorAll(FORMS).forEach((form) => {
+      const button = form.querySelector('[type="submit"][aria-busy]');
+      if (!button) return;
       button.disabled = false;
       button.removeAttribute('aria-busy');
       if (button.dataset.label) button.firstChild.textContent = button.dataset.label;

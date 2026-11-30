@@ -1,0 +1,416 @@
+{% comment %}
+  Wholesale page: hero (text + image), "How it works" steps (blocks), and the
+  enquiry area: heading + text on the left, the form app's block (e.g.
+  Shopify Forms) on the right. Add the form as an app block in the editor.
+{% endcomment %}
+
+{{ 'section-wholesale.css' | asset_url | stylesheet_tag }}
+
+{%- liquid
+  assign st = section.settings
+  assign form_id = 'WholesaleForm-' | append: section.id
+  assign hero_title_id = 'WholesaleTitle-' | append: section.id
+  assign steps_title_id = 'WholesaleSteps-' | append: section.id
+  assign form_title_id = 'WholesaleFormTitle-' | append: section.id
+  assign form_section_id = 'WholesaleEnquiry-' | append: section.id
+  assign step_count = 0
+  assign app_count = 0
+  for block in section.blocks
+    if block.type == 'step'
+      assign step_count = step_count | plus: 1
+    elsif block.type == '@app'
+      assign app_count = app_count | plus: 1
+    endif
+  endfor
+-%}
+
+<div class="rr-wholesale">
+  {%- comment -%} HERO {%- endcomment -%}
+  <section class="rr-ws-hero rr-ws-hero--fit-{{ st.hero_image_fit | default: 'full' }}{% if st.hero_image == blank %} rr-ws-hero--no-image{% endif %}"
+    {% if st.hero_background != blank and st.hero_background != 'rgba(0,0,0,0)' %}
+      style="background-color: {{ st.hero_background }};"
+    {% endif %} aria-labelledby="{{ hero_title_id }}">
+    <div class="rr-ws-hero__content">
+      {%- if st.hero_eyebrow != blank -%}
+        <p class="rr-ws-eyebrow">{{ st.hero_eyebrow | escape }}</p>
+      {%- endif -%}
+      <h1 class="rr-ws-hero__title" id="{{ hero_title_id }}">{{ st.hero_heading | default: page.title | escape }}</h1>
+      {%- if st.hero_lead != blank -%}
+        <p class="rr-ws-hero__lead">{{ st.hero_lead | escape }}</p>
+      {%- endif -%}
+      {%- if st.hero_text != blank -%}
+        <div class="rr-ws-hero__text">{{ st.hero_text }}</div>
+      {%- endif -%}
+      {%- if st.hero_button_label != blank -%}
+        <div class="rr-ws-hero__actions">
+          {%- if st.hero_button_link != blank -%}
+            <a class="rr-ws-button" href="{{ st.hero_button_link }}"{% if st.hero_button_new_tab %} target="_blank" rel="noopener"{% endif %}>
+              {{- st.hero_button_label | escape -}}
+              {%- if st.hero_button_new_tab -%}<span class="visually-hidden"> (opens in a new tab)</span>{%- endif -%}
+            </a>
+          {%- else -%}
+            <a class="rr-ws-button" href="#{{ form_section_id }}" data-ws-scroll>{{ st.hero_button_label | escape }}</a>
+          {%- endif -%}
+        </div>
+      {%- endif -%}
+    </div>
+
+    {%- if st.hero_image != blank -%}
+      <div class="rr-ws-hero__media">
+        {{
+          st.hero_image
+          | image_url: width: 1600
+          | image_tag:
+            class: 'rr-ws-hero__image',
+            widths: '600, 900, 1200, 1600',
+            sizes: '(min-width: 990px) 50vw, 100vw',
+            loading: 'eager',
+            fetchpriority: 'high',
+            alt: st.hero_image.alt
+        }}
+      </div>
+    {%- endif -%}
+  </section>
+
+  {%- comment -%} HOW IT WORKS {%- endcomment -%}
+  {%- if step_count > 0 -%}
+    <section class="rr-ws-steps" aria-labelledby="{{ steps_title_id }}">
+      {%- if st.steps_eyebrow != blank -%}
+        <p class="rr-ws-eyebrow rr-ws-eyebrow--center">{{ st.steps_eyebrow | escape }}</p>
+      {%- endif -%}
+      <h2 class="rr-ws-heading rr-ws-heading--center" id="{{ steps_title_id }}">{{ st.steps_heading | escape }}</h2>
+      <ol class="rr-ws-steps__list" role="list">
+        {%- for block in section.blocks -%}
+          {%- if block.type != 'step' -%}{%- continue -%}{%- endif -%}
+          <li class="rr-ws-step" {{ block.shopify_attributes }}>
+            <span class="rr-ws-step__number" aria-hidden="true">
+              {%- if forloop.index < 10 -%}0{%- endif -%}
+              {{- forloop.index -}}
+            </span>
+            <h3 class="rr-ws-step__title">{{ block.settings.title | escape }}</h3>
+            {%- if block.settings.text != blank -%}
+              <p class="rr-ws-step__text">{{ block.settings.text | escape }}</p>
+            {%- endif -%}
+          </li>
+        {%- endfor -%}
+      </ol>
+    </section>
+  {%- endif -%}
+
+  {%- comment -%} FORM: full-width band (color and/or image), text left, app form in a card right {%- endcomment -%}
+  {%- liquid
+    assign form_bg = st.form_background | append: ''
+    assign has_form_bg = false
+    if form_bg != blank and form_bg != 'rgba(0,0,0,0)'
+      assign has_form_bg = true
+    endif
+    assign card_bg = st.form_card_background | append: ''
+    if card_bg == blank or card_bg == 'rgba(0,0,0,0)'
+      assign card_bg = '#FFFFFF'
+    endif
+    assign form_classes = 'rr-ws-form-section'
+    if has_form_bg or st.form_background_image != blank
+      assign form_classes = form_classes | append: ' rr-ws-form-section--band'
+    endif
+    if st.form_card
+      assign form_classes = form_classes | append: ' rr-ws-form-section--card'
+    endif
+  -%}
+  <section
+    class="{{ form_classes }}"
+    id="{{ form_section_id }}"
+    tabindex="-1"
+    aria-labelledby="{{ form_title_id }}"
+    style="--ws-card-bg: {{ card_bg }}; --ws-card-radius: {{ st.form_card_radius | default: 8 }}px;{% if has_form_bg %} --ws-band-bg: {{ form_bg }};{% endif %}{% if st.form_overlay > 0 %} --ws-band-overlay: {{ st.form_overlay | divided_by: 100.0 }};{% endif %}"
+  >
+    {%- if st.form_background_image != blank -%}
+      <div class="rr-ws-form-section__bg" aria-hidden="true">
+        {{
+          st.form_background_image
+          | image_url: width: 2400
+          | image_tag:
+            widths: '750, 1100, 1500, 1800, 2400',
+            sizes: '100vw',
+            loading: 'lazy',
+            alt: ''
+        }}
+      </div>
+    {%- endif -%}
+
+    <div class="rr-ws-form-section__inner">
+      <div class="rr-ws-form-section__intro">
+        {%- if st.form_eyebrow != blank -%}
+          <p class="rr-ws-eyebrow">{{ st.form_eyebrow | escape }}</p>
+        {%- endif -%}
+        <h2 class="rr-ws-heading" id="{{ form_title_id }}">{{ st.form_heading | escape }}</h2>
+        {%- if st.form_divider -%}
+          <span class="rr-ws-divider" aria-hidden="true"></span>
+        {%- endif -%}
+        {%- if st.form_text != blank -%}
+          <div class="rr-ws-form-section__text">{{ st.form_text }}</div>
+        {%- endif -%}
+      </div>
+
+      {%- if app_count > 0 -%}
+        {%- comment -%} App form (e.g. Shopify Forms) {%- endcomment -%}
+        <div class="rr-ws-app" id="{{ form_id }}">
+          {%- for block in section.blocks -%}
+            {%- if block.type == '@app' -%}
+              <div class="rr-ws-app__block" {{ block.shopify_attributes }}>
+                {% render block %}
+              </div>
+            {%- endif -%}
+          {%- endfor -%}
+        </div>
+      {%- endif -%}
+    </div>
+  </section>
+</div>
+
+<script>
+  (() => {
+    // "Start your enquiry": smooth scroll to the form (clear of the sticky
+    // header via scroll-margin-top in the CSS), then move focus there.
+    if (window.rrWholesaleScroll) return;
+    window.rrWholesaleScroll = true;
+    document.addEventListener('click', (event) => {
+      const link = event.target.closest('a[data-ws-scroll]');
+      if (!link) return;
+      const target = document.getElementById(link.getAttribute('href').slice(1));
+      if (!target) return;
+      event.preventDefault();
+      const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      target.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
+      target.focus({ preventScroll: true });
+      history.replaceState(null, '', `#${target.id}`);
+    });
+  })();
+</script>
+
+{% schema %}
+{
+  "name": "Wholesale",
+  "tag": "div",
+  "class": "wholesale-section",
+  "max_blocks": 8,
+  "settings": [
+    {
+      "type": "header",
+      "content": "Hero"
+    },
+    {
+      "type": "text",
+      "id": "hero_eyebrow",
+      "label": "Eyebrow",
+      "default": "Wholesale"
+    },
+    {
+      "type": "text",
+      "id": "hero_heading",
+      "label": "Heading",
+      "info": "Empty = the page title.",
+      "default": "Interested in wholesaling BronZe Glow?"
+    },
+    {
+      "type": "text",
+      "id": "hero_lead",
+      "label": "Lead line",
+      "default": "We’d love to hear from you!"
+    },
+    {
+      "type": "richtext",
+      "id": "hero_text",
+      "label": "Text",
+      "default": "<p>Tell us a little about your business so we can see if your brand aligns with ours and explore the possibilities of working together.</p>"
+    },
+    {
+      "type": "text",
+      "id": "hero_button_label",
+      "label": "Button label",
+      "info": "Empty = no button.",
+      "default": "Start your enquiry"
+    },
+    {
+      "type": "url",
+      "id": "hero_button_link",
+      "label": "Button link",
+      "info": "Empty = scrolls down to the wholesale form on this page."
+    },
+    {
+      "type": "checkbox",
+      "id": "hero_button_new_tab",
+      "label": "Open the link in a new tab",
+      "default": false
+    },
+    {
+      "type": "image_picker",
+      "id": "hero_image",
+      "label": "Image",
+      "info": "Without an image the text spans the full width."
+    },
+    {
+      "type": "select",
+      "id": "hero_image_fit",
+      "label": "Image fit",
+      "options": [
+        { "value": "full", "label": "Show the whole image (no cut)" },
+        { "value": "cover", "label": "Fill the column (edges may be cut)" }
+      ],
+      "default": "full"
+    },
+    {
+      "type": "color",
+      "id": "hero_background",
+      "label": "Background color",
+      "info": "Behind the hero text. Leave empty to use the theme's alternate section color."
+    },
+    {
+      "type": "header",
+      "content": "How it works"
+    },
+    {
+      "type": "text",
+      "id": "steps_eyebrow",
+      "label": "Eyebrow",
+      "default": "How it works"
+    },
+    {
+      "type": "text",
+      "id": "steps_heading",
+      "label": "Heading",
+      "default": "Becoming a BronZe Glow partner"
+    },
+    {
+      "type": "paragraph",
+      "content": "Add the steps as blocks. They are numbered 01, 02, 03… automatically."
+    },
+    {
+      "type": "paragraph",
+      "content": "Form: add an app block (e.g. Shopify Forms) to show your app's form beside this heading."
+    },
+    {
+      "type": "header",
+      "content": "Form"
+    },
+    {
+      "type": "text",
+      "id": "form_eyebrow",
+      "label": "Eyebrow",
+      "default": "Wholesale enquiry"
+    },
+    {
+      "type": "text",
+      "id": "form_heading",
+      "label": "Heading",
+      "default": "Tell us about your business"
+    },
+    {
+      "type": "richtext",
+      "id": "form_text",
+      "label": "Text",
+      "default": "<p>Fill in the form and our team will get back to you to arrange a time to meet Roxanne.</p>"
+    },
+    {
+      "type": "checkbox",
+      "id": "form_divider",
+      "label": "Show a short line under the heading",
+      "default": true
+    },
+    {
+      "type": "color",
+      "id": "form_background",
+      "label": "Form area background color",
+      "info": "Full-width band behind the text and the form. Empty = page background."
+    },
+    {
+      "type": "image_picker",
+      "id": "form_background_image",
+      "label": "Form area background image",
+      "info": "Covers the whole band, on top of the color."
+    },
+    {
+      "type": "range",
+      "id": "form_overlay",
+      "min": 0,
+      "max": 80,
+      "step": 5,
+      "unit": "%",
+      "label": "Image overlay",
+      "info": "A layer of the background color over the image, so the text stays readable. Needs a background color.",
+      "default": 0
+    },
+    {
+      "type": "checkbox",
+      "id": "form_card",
+      "label": "Show the form in a card",
+      "default": true
+    },
+    {
+      "type": "color",
+      "id": "form_card_background",
+      "label": "Card background",
+      "default": "#FFFFFF"
+    },
+    {
+      "type": "range",
+      "id": "form_card_radius",
+      "min": 0,
+      "max": 30,
+      "step": 1,
+      "unit": "px",
+      "label": "Card corner radius",
+      "default": 8
+    }
+  ],
+  "blocks": [
+    {
+      "type": "@app"
+    },
+    {
+      "type": "step",
+      "name": "Step",
+      "settings": [
+        {
+          "type": "text",
+          "id": "title",
+          "label": "Title",
+          "default": "Step title"
+        },
+        {
+          "type": "textarea",
+          "id": "text",
+          "label": "Text"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Wholesale",
+      "blocks": [
+        {
+          "type": "step",
+          "settings": {
+            "title": "Tell us about your business",
+            "text": "Share a few details so we can see if your brand aligns with ours."
+          }
+        },
+        {
+          "type": "step",
+          "settings": {
+            "title": "Meet Roxanne",
+            "text": "Roxanne will show you in real time how BronZe Glow works instantly and what makes this one-of-a-kind mist so special."
+          }
+        },
+        {
+          "type": "step",
+          "settings": {
+            "title": "Join the family",
+            "text": "Nothing makes us happier than watching our BronZe Glow family grow, and we’d love for you to be part of it."
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}
