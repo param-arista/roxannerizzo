@@ -605,7 +605,9 @@
           "settings": {
             "image": "shopify://shop_images/Rectangle_26.webp",
             "caption": "",
-            "link": "",
+            "link": "https://www.instagram.com/reel/DeUJMYNxgbb/?mdxt=MWU5MHZ6NXJ1eHYyeg==",
+            "popup_text": "",
+            "posted_ago": "",
             "is_video": true
           }
         },
@@ -615,6 +617,8 @@
             "image": "shopify://shop_images/Rectangle_31.webp",
             "caption": "",
             "link": "",
+            "popup_text": "",
+            "posted_ago": "",
             "is_video": false
           }
         },
@@ -624,6 +628,8 @@
             "image": "shopify://shop_images/Rectangle_27.webp",
             "caption": "",
             "link": "",
+            "popup_text": "",
+            "posted_ago": "",
             "is_video": true
           }
         },
@@ -633,6 +639,8 @@
             "image": "shopify://shop_images/Rectangle_30.webp",
             "caption": "",
             "link": "",
+            "popup_text": "",
+            "posted_ago": "",
             "is_video": false
           }
         },
@@ -642,6 +650,8 @@
             "image": "shopify://shop_images/Rectangle_28.webp",
             "caption": "",
             "link": "",
+            "popup_text": "",
+            "posted_ago": "",
             "is_video": false
           }
         },
@@ -651,6 +661,8 @@
             "image": "shopify://shop_images/Rectangle_29.webp",
             "caption": "",
             "link": "",
+            "popup_text": "",
+            "posted_ago": "",
             "is_video": true
           }
         }
@@ -671,6 +683,12 @@
         "stat_label": "Instagram Followers",
         "button_label": "Follow on Instagram",
         "button_link": "https://www.instagram.com/roxannerizzo/",
+        "open_in_popup": true,
+        "popup_account": "roxannerizzo",
+        "popup_avatar": "shopify://shop_images/f534c3_baa339b0d74045339e839feeadea9292_mv2.jpg",
+        "popup_verified": true,
+        "popup_subline": "Original audio",
+        "popup_link_label": "View on Instagram",
         "alt_background": true,
         "padding_top_desktop": 40,
         "padding_bottom_desktop": 40,
