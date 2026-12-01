@@ -65,8 +65,21 @@
   list-style: none;
   padding: 0;
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  /* Columns per screen size: section settings */
+  grid-template-columns: repeat(var(--cols-mobile, 3), minmax(0, 1fr));
   gap: 0.8rem;
+}
+
+@media (min-width: 750px) {
+  .social-grid__posts {
+    grid-template-columns: repeat(var(--cols-tablet, 3), minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 990px) {
+  .social-grid__posts {
+    grid-template-columns: repeat(var(--cols-desktop, 3), minmax(0, 1fr));
+  }
 }
 
 .social-grid__post {
