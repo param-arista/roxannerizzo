@@ -13,7 +13,7 @@
       "type": "hero-banner",
       "settings": {
         "image": "shopify://shop_images/desk_Roxxane.webp",
-        "mobile_image": "shopify://shop_images/Mob_Roxxane.webp",
+        "mobile_image": "shopify://shop_images/Mob_Roxxane2.webp",
         "height": "large",
         "mobile_layout": "overlay",
         "heading_accent": "Bronze Glow",
@@ -45,13 +45,13 @@
         "overlay_opacity_mobile": 15,
         "box_style_mobile": "60",
         "box_padding_mobile": 12,
-        "mobile_position": "top-center",
-        "mobile_image_focus": "75%",
+        "mobile_position": "bottom-center",
+        "mobile_image_focus": "50%",
         "mobile_image_height": "420",
         "heading_size_mobile": 24,
         "line_spacing_mobile": 0,
         "button_spacing_mobile": 10,
-        "padding_mobile": 0
+        "padding_mobile": 20
       }
     },
     "rating_strip": {
