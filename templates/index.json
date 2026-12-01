@@ -603,12 +603,11 @@
         "post_1": {
           "type": "post",
           "settings": {
-            "image": "shopify://shop_images/Rectangle_26.webp",
             "caption": "",
             "link": "https://www.instagram.com/reel/DeUJMYNxgbb/?mdxt=MWU5MHZ6NXJ1eHYyeg==",
-            "popup_text": "",
-            "posted_ago": "",
-            "is_video": true
+            "popup_text": "<p>Bronze Glow is a must for the colder months. Keep a healthy-looking complexion all year long with the easiest way to get a natural hint of health. Durning the warmer months, just layer it for the deeper bronze you’re looking for.</p>",
+            "posted_ago": "7w",
+            "is_video": false
           }
         },
         "post_2": {
