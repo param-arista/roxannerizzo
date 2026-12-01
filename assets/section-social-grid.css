@@ -113,6 +113,486 @@
   filter: drop-shadow(0 2px 6px rgb(0 0 0 / 0.25));
 }
 
+/* Post with a link but no uploaded image: Instagram's embed laid out at
+   540px, scaled to the tile and shifted up past its account bar so only
+   the picture shows (social-grid.js sets the scale) */
+.social-grid__thumb {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background-color: var(--color-card);
+}
+
+.social-grid__thumb iframe {
+  position: absolute;
+  inset: 0 auto auto 0;
+  width: 540px;
+  height: 1000px;
+  border: 0;
+  transform-origin: 0 0;
+  transform: scale(var(--embed-scale, 0.5)) translateY(var(--embed-offset, -58px));
+  pointer-events: none;
+}
+
+/* ---------- Post popup (social-grid.js) ---------- */
+.social-modal {
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  overflow: hidden;
+}
+
+.social-modal::backdrop {
+  background: rgb(0 0 0 / 0.72);
+}
+
+html.social-modal-open {
+  overflow: hidden;
+}
+
+/* The card: the post (Instagram's player, 4:5) on the left, account +
+   text + link on the right. No scrolling on the post side. */
+.social-modal__body {
+  --modal-h: min(48rem, calc(100vh - 4rem));
+  /* Instagram's player: width / height of the post plus its likes and
+     comment bar. social-grid.js sets the real one once the player reports
+     its height; this is the starting guess. */
+  --media-ratio: 0.72;
+  position: absolute;
+  inset-block: 50% auto;
+  inset-inline: 50% auto;
+  transform: translate(-50%, -50%);
+  display: grid;
+  grid-template-columns: calc(var(--modal-h) * var(--media-ratio)) minmax(20rem, 25rem);
+  max-width: calc(100% - 8.5rem);
+  height: var(--modal-h);
+  overflow: hidden;
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 20px 60px rgb(0 0 0 / 0.35);
+}
+
+.social-modal__media {
+  position: relative;
+  overflow: hidden;
+  background: #fff;
+}
+
+.social-modal__frame {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+/* Spinner while the post loads */
+.social-modal__frame.is-loading::before {
+  content: '';
+  position: absolute;
+  z-index: 1;
+  inset: 50% auto auto 50%;
+  width: 2rem;
+  height: 2rem;
+  margin: -1rem 0 0 -1rem;
+  border: 2px solid rgb(0 0 0 / 0.12);
+  border-top-color: var(--color-accent);
+  border-radius: 50%;
+  animation: social-modal-spin 0.8s linear infinite;
+}
+
+@keyframes social-modal-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Instagram's player: laid out at 540px, scaled to the side's width and
+   moved up past its account bar, so just the picture / player shows */
+.social-modal__iframe {
+  position: absolute;
+  inset: 0 auto auto 0;
+  width: 540px;
+  height: 1100px;
+  border: 0;
+  background: #fff;
+  transform-origin: 0 0;
+  transform: scale(var(--embed-scale, 1)) translateY(var(--embed-offset, -58px));
+}
+
+/* Post without "Popup text": Instagram's player with its caption under
+   the post, at the side's own width; the side scrolls to the caption.
+   Only the account bar on top is cut off (it is on the right already). */
+.social-modal__frame.is-captioned {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.social-modal__frame.is-captioned .social-modal__iframe {
+  position: static;
+  width: 100%;
+  height: var(--embed-height, 1400px);
+  margin-block: var(--embed-offset, -58px) 0;
+  transform: none;
+}
+
+/* No "Popup text": no right side, the card is just the post */
+.social-modal__body:not(.has-details) {
+  grid-template-columns: calc(var(--modal-h) * var(--media-ratio));
+}
+
+.social-modal__body:not(.has-details) .social-modal__details {
+  display: none !important;
+}
+
+/* Uploaded video: the card is taller and the left side takes the video's
+   shape (ratio set by social-grid.js); the video fills it */
+.social-modal__body.is-video {
+  --modal-h: min(52rem, calc(100vh - 4rem));
+}
+
+.social-modal__body.is-video .social-modal__media {
+  background: #000;
+}
+
+.social-modal__video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  cursor: pointer;
+}
+
+/* Mute / unmute, top left over the video */
+.social-modal__mute {
+  position: absolute;
+  z-index: 2;
+  inset: 0.75rem auto auto 0.75rem;
+  display: grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: rgb(0 0 0 / 0.45);
+  color: #fff;
+  cursor: pointer;
+}
+
+.social-modal__mute[hidden] {
+  display: none;
+}
+
+.social-modal__mute .icon {
+  width: 1.125rem;
+  height: 1.125rem;
+}
+
+.social-modal__mute-off,
+.social-modal__mute[aria-pressed='true'] .social-modal__mute-on {
+  display: none;
+}
+
+.social-modal__mute[aria-pressed='true'] .social-modal__mute-off {
+  display: block;
+}
+
+.social-modal__mute:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
+
+/* Right side, laid out like an Instagram post page */
+.social-modal__details {
+  --ig-line: rgb(0 0 0 / 0.1);
+  --ig-muted: #737373;
+  --ig-blue: #0095f6;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  border-inline-start: 1px solid var(--ig-line);
+  font-size: 0.875rem;
+  line-height: 1.45;
+  color: #000;
+}
+
+.social-modal__details p {
+  margin: 0;
+}
+
+.social-modal__details a {
+  color: inherit;
+  text-decoration: none;
+}
+
+/* Account bar */
+.social-modal__head {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.875rem 3rem 0.875rem 1rem;
+  border-bottom: 1px solid var(--ig-line);
+}
+
+.social-modal__avatar-link {
+  display: block;
+  flex: none;
+}
+
+.social-modal__avatar {
+  display: block;
+  flex: none;
+  width: 2.25rem;
+  height: 2.25rem;
+  border: 1px solid var(--ig-line);
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.social-modal__avatar--icon {
+  display: grid;
+  place-items: center;
+}
+
+.social-modal__avatar--icon .icon {
+  width: 1.125rem;
+  height: 1.125rem;
+}
+
+.social-modal__who {
+  min-width: 0;
+}
+
+.social-modal__name {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem;
+  font-weight: 600;
+}
+
+.social-modal__verified {
+  flex: none;
+  width: 0.875rem;
+  height: 0.875rem;
+}
+
+.social-modal__dot {
+  color: var(--ig-muted);
+  font-weight: 400;
+}
+
+.social-modal__details .social-modal__follow {
+  color: var(--ig-blue);
+}
+
+.social-modal__details .social-modal__follow:hover {
+  color: #00376b;
+}
+
+.social-modal__sub {
+  font-size: 0.75rem;
+  color: #000;
+}
+
+/* Caption: scrolls by itself when it is long */
+.social-modal__scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 1rem;
+}
+
+.social-modal__caption {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+}
+
+.social-modal__caption[hidden] {
+  display: none;
+}
+
+.social-modal__caption-body {
+  min-width: 0;
+}
+
+.social-modal__caption .social-modal__name {
+  display: inline-flex;
+  margin-inline-end: 0.25rem;
+}
+
+.social-modal__ago {
+  margin-inline-start: 0.25rem;
+  font-weight: 400;
+  color: var(--ig-muted);
+}
+
+.social-modal__text {
+  margin-block-start: 0.125rem;
+  overflow-wrap: anywhere;
+}
+
+.social-modal__text > * {
+  margin: 0;
+}
+
+.social-modal__text > * + * {
+  margin-block-start: 0.75em;
+}
+
+/* Bottom: "View on Instagram" button, full width */
+.social-modal__foot {
+  padding: 1rem;
+  border-top: 1px solid var(--ig-line);
+}
+
+.social-modal__details .social-modal__open {
+  gap: 0.5rem;
+  width: 100%;
+  color: var(--color-accent-text, #fff);
+}
+
+.social-modal__open .icon {
+  width: 1rem;
+  height: 1rem;
+}
+
+.social-modal__close,
+.social-modal__nav {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+}
+
+.social-modal__close {
+  inset: 1rem 1rem auto auto;
+  width: 2.75rem;
+  height: 2.75rem;
+  background: transparent;
+  color: #fff;
+}
+
+.social-modal__close .icon {
+  width: 1.5rem;
+  height: 1.5rem;
+}
+
+.social-modal__nav {
+  inset-block-start: 50%;
+  width: 2.75rem;
+  height: 2.75rem;
+  margin-block-start: -1.375rem;
+  border-radius: 50%;
+  background: #fff;
+  color: #000;
+  box-shadow: 0 2px 10px rgb(0 0 0 / 0.2);
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.social-modal__nav:hover {
+  background: var(--color-accent);
+  color: #fff;
+}
+
+.social-modal__nav[hidden] {
+  display: none;
+}
+
+.social-modal__nav .icon {
+  width: 1.25rem;
+  height: 1.25rem;
+}
+
+.social-modal__nav--prev {
+  inset-inline-start: 1.25rem;
+}
+
+.social-modal__nav--next {
+  inset-inline-end: 1.25rem;
+}
+
+.social-modal__close:focus-visible,
+.social-modal__nav:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
+
+/* Tablet and phone: one column (post on top, text below), the card
+   scrolls; the arrows sit below it */
+@media (max-width: 989px) {
+  .social-modal__body {
+    grid-template-columns: 1fr;
+    align-content: start;
+    width: min(33.75rem, calc(100% - 2rem));
+    max-width: none;
+    height: auto;
+    max-height: calc(100% - 9rem);
+    inset-block-start: calc(50% - 1.75rem);
+    overflow-y: auto;
+  }
+
+  .social-modal__media {
+    aspect-ratio: var(--media-ratio);
+  }
+
+  /* Only an uploaded video is capped (it is cropped to fit); Instagram's
+     player keeps its full height so its bottom bar is not cut off — the
+     card scrolls instead */
+  .social-modal__body.is-video .social-modal__media {
+    max-height: 60vh;
+  }
+
+  .social-modal__body:not(.has-details) {
+    grid-template-columns: 1fr;
+  }
+
+  /* Phone: account bar on top, like the Instagram app */
+  .social-modal__details {
+    display: contents;
+  }
+
+  .social-modal__head {
+    order: -1;
+    padding-inline-end: 1rem;
+  }
+
+  .social-modal__scroll {
+    overflow: visible;
+  }
+
+  .social-modal__close {
+    inset: 0.5rem 0.5rem auto auto;
+  }
+
+  .social-modal__nav {
+    inset-block: auto 1.25rem;
+    margin: 0;
+  }
+
+  .social-modal__nav--prev {
+    inset-inline-start: calc(50% - 3.25rem);
+  }
+
+  .social-modal__nav--next {
+    inset-inline-end: calc(50% - 3.25rem);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .social-modal__frame.is-loading::before {
+    animation-duration: 2s;
+  }
+}
+
 /* Phones: the text uses the full width and steps down in size */
 @media (max-width: 749px) {
   .social-grid__content {

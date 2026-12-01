@@ -11,6 +11,10 @@
 {%- liquid
   assign heading_id = 'SocialHeading-' | append: section.id
   assign profile_url = section.settings.button_link | default: settings.social_instagram_link
+  assign use_popup = true
+  if section.settings.open_in_popup == false
+    assign use_popup = false
+  endif
 -%}
 
 <section
@@ -63,6 +67,22 @@
                   loading: 'lazy',
                   alt: post_alt
               }}
+            {%- elsif block.settings.video != blank and block.settings.video.preview_image != blank -%}
+              {{
+                block.settings.video.preview_image
+                | image_url: width: 800
+                | image_tag:
+                  widths: '300, 450, 600, 800',
+                  sizes: '(min-width: 990px) 20vw, 33vw',
+                  loading: 'lazy',
+                  alt: post_alt
+              }}
+            {%- elsif block.settings.link contains 'instagram.com/' -%}
+              {%- comment -%}
+                No image uploaded: social-grid.js shows the post's own picture
+                from Instagram's embed, cropped to the tile
+              {%- endcomment -%}
+              <span class="social-grid__thumb" data-social-thumb="{{ block.settings.link | escape }}"></span>
             {%- else -%}
               {{ 'lifestyle-2' | placeholder_svg_tag }}
             {%- endif -%}
@@ -70,7 +90,46 @@
               <span class="social-grid__play" aria-hidden="true">{%- render 'icon', name: 'play' -%}</span>
             {%- endif -%}
           {%- endcapture -%}
-          {%- if post_url != blank -%}
+          {%- liquid
+            assign in_popup = false
+            if use_popup
+              if block.settings.video != blank or block.settings.link contains 'instagram.com/'
+                assign in_popup = true
+              endif
+            endif
+          -%}
+          {%- if in_popup -%}
+            {%- comment -%} Opens in the popup (social-grid.js); without JS it is a normal link {%- endcomment -%}
+            <a
+              class="social-grid__post-link"
+              href="{{ post_url }}"
+              target="_blank"
+              rel="noopener"
+              data-social-post
+              data-ago="{{ block.settings.posted_ago | escape }}"
+              aria-haspopup="dialog"
+            >
+              {{ post_media }}
+              <span class="visually-hidden">{{ post_alt | default: 'Instagram post' | escape }}</span>
+            </a>
+            {%- if block.settings.popup_text != blank -%}
+              <template data-social-text>{{ block.settings.popup_text }}</template>
+            {%- endif -%}
+            {%- if block.settings.video != blank -%}
+              {%- liquid
+                # the popup's video side takes the video's shape (portrait reel .. square)
+                assign video_ratio = block.settings.video.aspect_ratio | default: 0.5625
+                if video_ratio > 1
+                  assign video_ratio = 1
+                elsif video_ratio < 0.5625
+                  assign video_ratio = 0.5625
+                endif
+              -%}
+              <template data-social-video data-ratio="{{ video_ratio }}">
+                {{- block.settings.video | video_tag: image_size: '1080x', loop: true, playsinline: true, preload: 'auto' -}}
+              </template>
+            {%- endif -%}
+          {%- elsif post_url != blank -%}
             <a class="social-grid__post-link" href="{{ post_url }}" target="_blank" rel="noopener">
               {{ post_media }}
               <span class="visually-hidden">{{ 'general.opens_in_new_window' | t }}</span>
@@ -82,6 +141,91 @@
       {%- endfor -%}
     </ul>
   </div>
+
+  {%- if use_popup -%}
+    {%- assign popup_account = section.settings.popup_account | default: 'roxannerizzo' | remove_first: '@' -%}
+    {%- capture popup_avatar -%}
+      {%- if section.settings.popup_avatar != blank -%}
+        {{
+          section.settings.popup_avatar
+          | image_url: width: 96, height: 96, crop: 'center'
+          | image_tag: class: 'social-modal__avatar', alt: '', loading: 'lazy'
+        }}
+      {%- else -%}
+        <span class="social-modal__avatar social-modal__avatar--icon">{% render 'icon', name: 'instagram' %}</span>
+      {%- endif -%}
+    {%- endcapture -%}
+    {%- capture popup_verified -%}
+      {%- if section.settings.popup_verified -%}
+        <svg class="social-modal__verified" viewBox="0 0 40 40" aria-label="Verified" role="img"><path fill="#0095f6" d="M19.998 3.094 14.638 0l-2.972 5.15H5.432v6.354L0 14.64 3.094 20 0 25.359l5.432 3.137v5.905h5.975L14.638 40l5.36-3.094L25.358 40l3.232-5.6h6.162v-6.01L40 25.359 36.905 20 40 14.641l-5.248-3.03v-6.46h-6.419L25.358 0l-5.36 3.094Zm7.415 11.225 2.254 2.287-11.43 11.5-6.835-6.93 2.244-2.258 4.587 4.581 9.18-9.18Z"/></svg>
+      {%- endif -%}
+    {%- endcapture -%}
+    <dialog class="social-modal" data-social-modal aria-label="Instagram post">
+      <div class="social-modal__body">
+        {%- comment -%} Left: the post (video / photo) from Instagram's embed {%- endcomment -%}
+        <div class="social-modal__media">
+          <div class="social-modal__frame" data-social-frame></div>
+          <button type="button" class="social-modal__mute" data-social-mute aria-label="Mute" aria-pressed="false" hidden>
+            <svg class="icon social-modal__mute-on" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4V5Z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg>
+            <svg class="icon social-modal__mute-off" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4V5Z"/><path d="m16 9 5 6M21 9l-5 6"/></svg>
+          </button>
+        </div>
+        {%- comment -%}
+          Right, laid out like an Instagram post page: account bar, caption,
+          then a "View on Instagram" button
+        {%- endcomment -%}
+        <div class="social-modal__details">
+          <div class="social-modal__head">
+            <a class="social-modal__avatar-link" href="{{ profile_url | default: '#' }}" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true">
+              {{- popup_avatar -}}
+            </a>
+            <div class="social-modal__who">
+              <p class="social-modal__name">
+                <a href="{{ profile_url | default: '#' }}" target="_blank" rel="noopener">{{ popup_account | escape }}</a>
+                {{- popup_verified -}}
+                <span class="social-modal__dot" aria-hidden="true">•</span>
+                <a class="social-modal__follow" href="{{ profile_url | default: '#' }}" target="_blank" rel="noopener">Follow</a>
+              </p>
+              {%- if section.settings.popup_subline != blank -%}
+                <p class="social-modal__sub">{{ section.settings.popup_subline | escape }}</p>
+              {%- endif -%}
+            </div>
+          </div>
+
+          <div class="social-modal__scroll">
+            <div class="social-modal__caption" data-social-caption-row>
+              {{- popup_avatar -}}
+              <div class="social-modal__caption-body">
+                <p class="social-modal__name">
+                  <strong>{{ popup_account | escape }}</strong>
+                  {{- popup_verified -}}
+                  <span class="social-modal__ago" data-social-ago></span>
+                </p>
+                <div class="social-modal__text rte" data-social-caption></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="social-modal__foot">
+            <a class="button social-modal__open" href="#" target="_blank" rel="noopener" data-social-open>
+              {{- section.settings.popup_link_label | default: 'View on Instagram' | escape }}
+              {% render 'icon', name: 'instagram' -%}
+            </a>
+          </div>
+        </div>
+      </div>
+      <button type="button" class="social-modal__close" data-social-close aria-label="Close">
+        {%- render 'icon', name: 'close' -%}
+      </button>
+      <button type="button" class="social-modal__nav social-modal__nav--prev" data-social-prev aria-label="Previous post">
+        {%- render 'icon', name: 'chevron-left' -%}
+      </button>
+      <button type="button" class="social-modal__nav social-modal__nav--next" data-social-next aria-label="Next post">
+        {%- render 'icon', name: 'chevron-right' -%}
+      </button>
+    </dialog>
+  {%- endif -%}
+  <script src="{{ 'social-grid.js' | asset_url }}" defer></script>
 </section>
 
 {%- render 'section-spacing', section: section -%}
@@ -135,6 +279,46 @@
       "id": "button_link",
       "label": "Button link",
       "info": "Defaults to the Instagram link in Theme settings → Social media."
+    },
+    {
+      "type": "header",
+      "content": "Post popup"
+    },
+    {
+      "type": "checkbox",
+      "id": "open_in_popup",
+      "label": "Open Instagram posts in a popup",
+      "info": "Posts with an Instagram post / reel link play in a popup on your store instead of opening Instagram.",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "popup_account",
+      "label": "Popup account name",
+      "default": "roxannerizzo"
+    },
+    {
+      "type": "image_picker",
+      "id": "popup_avatar",
+      "label": "Popup profile picture"
+    },
+    {
+      "type": "checkbox",
+      "id": "popup_verified",
+      "label": "Show verified badge",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "popup_subline",
+      "label": "Text under the account name",
+      "default": "Original audio"
+    },
+    {
+      "type": "text",
+      "id": "popup_link_label",
+      "label": "Popup link label",
+      "default": "View on Instagram"
     },
     {
       "type": "checkbox",
@@ -195,7 +379,8 @@
         {
           "type": "image_picker",
           "id": "image",
-          "label": "Image"
+          "label": "Image",
+          "info": "Empty = the picture comes from the Instagram post link. Uploading one loads faster and looks sharper."
         },
         {
           "type": "text",
@@ -207,7 +392,25 @@
           "type": "url",
           "id": "link",
           "label": "Post link",
-          "info": "Defaults to the profile link."
+          "info": "Paste the Instagram post or reel link (instagram.com/p/… or /reel/…). It opens in a popup. Empty = profile link."
+        },
+        {
+          "type": "video",
+          "id": "video",
+          "label": "Video (reel)",
+          "info": "Optional. Upload the reel's video and it plays by itself in the popup, with a mute button. Without it, Instagram's player is shown (press play)."
+        },
+        {
+          "type": "richtext",
+          "id": "popup_text",
+          "label": "Popup text",
+          "info": "Paste the post's caption here to show it on the right side of the popup. Empty = Instagram shows its caption under the video (left side)."
+        },
+        {
+          "type": "text",
+          "id": "posted_ago",
+          "label": "Posted (short)",
+          "info": "Next to the caption, e.g. 7w"
         },
         {
           "type": "checkbox",
