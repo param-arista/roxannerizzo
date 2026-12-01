@@ -680,6 +680,9 @@
         "post_5",
         "post_6"
       ],
+      "custom_css": [
+        ".social-modal__text a {color: #0040dc;}"
+      ],
       "settings": {
         "eyebrow": "Follow the glow",
         "heading": "Join the @roxannerizzo",
