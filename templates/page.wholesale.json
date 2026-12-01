@@ -23,7 +23,7 @@
           "type": "step",
           "settings": {
             "title": "Meet Roxanne",
-            "text": "Roxanne will show you in real time how BronZe Glow works instantly and what makes this one-of-a-kind mist so special."
+            "text": "Roxanne will demonstrate how Bronze Glow works instantly and highlight what makes this one-of-a-kind mist so special."
           }
         },
         "step_3": {
@@ -74,11 +74,12 @@
         "form_heading": "Tell us about your business",
         "form_text": "<p>Fill in the form and our team will get back to you to arrange a time to meet Roxanne.</p>",
         "form_divider": true,
-        "form_background": "#F4F4F4",
+        "form_background": "#f4f4f4",
         "form_overlay": 0,
         "form_card": true,
         "form_card_background": "#ffffff",
-        "form_card_radius": 8
+        "form_card_radius": 8,
+        "form_card_width": 530
       }
     }
   },
