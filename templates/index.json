@@ -12,7 +12,8 @@
     "hero": {
       "type": "hero-banner",
       "settings": {
-        "image": "shopify://shop_images/roxannerizzo-banner-desk.webp",
+        "image": "shopify://shop_images/desk_Roxxane.webp",
+        "mobile_image": "shopify://shop_images/Mob_Roxxane.webp",
         "height": "large",
         "mobile_layout": "overlay",
         "heading_accent": "Bronze Glow",
