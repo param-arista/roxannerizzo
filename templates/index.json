@@ -44,14 +44,14 @@
         "overlay_color_mobile": "#000000",
         "overlay_opacity_mobile": 15,
         "box_style_mobile": "60",
-        "box_padding_mobile": 16,
-        "mobile_position": "bottom-center",
+        "box_padding_mobile": 12,
+        "mobile_position": "top-center",
         "mobile_image_focus": "75%",
         "mobile_image_height": "420",
         "heading_size_mobile": 28,
         "line_spacing_mobile": 0,
-        "button_spacing_mobile": 24,
-        "padding_mobile": 40
+        "button_spacing_mobile": 10,
+        "padding_mobile": 0
       }
     },
     "rating_strip": {
