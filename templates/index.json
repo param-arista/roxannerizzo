@@ -600,6 +600,16 @@
     "follow_the_glow": {
       "type": "social-grid",
       "blocks": {
+        "post_kA7RW8": {
+          "type": "post",
+          "settings": {
+            "caption": "",
+            "link": "https://www.instagram.com/p/Bf1dCA5B8yO/?exln=dzJzNDR3cHJndjhm",
+            "popup_text": "<p><a href=\"https://www.instagram.com/explore/tags/repost/\">#Repost</a> <a href=\"https://www.instagram.com/lucyliu/\">@lucyliu</a> with <a href=\"https://www.instagram.com/get_repost/\">@get_repost</a> ・・・<br/>My secret weapon for a daily glow created by my makeup artist <a href=\"https://www.instagram.com/roxannerizzo/\">@roxannerizzo</a> <a href=\"https://www.instagram.com/explore/tags/bronzeglow/\">#BronzeGlow</a> ☀️<a href=\"https://www.instagram.com/explore/tags/lucyliu/\">#lucyliu</a> <a href=\"https://www.instagram.com/explore/tags/elementary/\">#elementary</a> <a href=\"https://www.instagram.com/explore/tags/cbs/\">#cbs</a> <a href=\"https://www.instagram.com/explore/tags/tv/\">#tv</a> <a href=\"https://www.instagram.com/explore/tags/film/\">#film</a> <a href=\"https://www.instagram.com/explore/tags/everydaymakeup/\">#everydaymakeup</a> <a href=\"https://www.instagram.com/explore/tags/makeup/\">#makeup</a> <a href=\"https://www.instagram.com/explore/tags/roxannerizzonewyork/\">#roxannerizzonewyork</a> <a href=\"https://www.instagram.com/explore/tags/actor/\">#actor</a> <a href=\"https://www.instagram.com/explore/tags/artist/\">#artist</a> <a href=\"https://www.instagram.com/explore/tags/glow/\">#glow</a> <a href=\"https://www.instagram.com/explore/tags/flawlesscomplexion/\">#flawlesscomplexion</a> <a href=\"https://www.instagram.com/explore/tags/theartofbronze/\">#theartofbronze</a></p>",
+            "posted_ago": "456w",
+            "is_video": false
+          }
+        },
         "post_1": {
           "type": "post",
           "settings": {
@@ -662,6 +672,7 @@
         }
       },
       "block_order": [
+        "post_kA7RW8",
         "post_1",
         "post_2",
         "post_3",
