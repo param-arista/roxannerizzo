@@ -623,12 +623,11 @@
         "post_3": {
           "type": "post",
           "settings": {
-            "image": "shopify://shop_images/Rectangle_27.webp",
             "caption": "",
-            "link": "",
+            "link": "https://www.instagram.com/reel/DEOb4zpRMQe/?mdxt=eHR0ZnQ5MjJ6c3Vs",
             "popup_text": "",
             "posted_ago": "",
-            "is_video": true
+            "is_video": false
           }
         },
         "post_4": {
