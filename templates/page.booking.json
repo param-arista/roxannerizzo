@@ -1,3 +1,12 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
 {
   "sections": {
     "main": {
@@ -16,6 +25,7 @@
       "blocks": {
         "appointment_type": {
           "type": "dropdown",
+          "disabled": true,
           "settings": {
             "label": "Appointment type",
             "options": "In person\nVideo call",
@@ -23,9 +33,40 @@
           }
         }
       },
-      "block_order": ["appointment_type"],
+      "block_order": [
+        "appointment_type"
+      ],
       "settings": {
         "image": "shopify://shop_images/hero.avif",
+        "side_label": "The personal beauty experience",
+        "eyebrow": "Book an appointment",
+        "heading": "Your time with Roxanne",
+        "text": "<p>Pick a day and time that suits you and tell us a little about what you're looking for. We'll confirm your appointment by email.</p>",
+        "phone_placeholder": "(000) 000-0000",
+        "phone_required": true,
+        "service_label": "Service",
+        "services": "Personal consultation\nBronze Glow application\nProduct demo\nSomething else",
+        "time_slots": "10:00 AM\n11:00 AM\n12:00 PM\n2:00 PM\n3:00 PM\n4:00 PM",
+        "notes_label": "Anything we should know?",
+        "notes_placeholder": "Skin type, occasion, questions…",
+        "min_notice_days": 1,
+        "max_days_ahead": 91,
+        "closed_saturday": true,
+        "closed_sunday": true,
+        "closed_monday": false,
+        "closed_tuesday": false,
+        "closed_wednesday": false,
+        "closed_thursday": false,
+        "closed_friday": false,
+        "closed_us_holidays": true,
+        "closed_us_extra_days": false,
+        "closed_dates": "",
+        "date_hint": "Weekdays only — closed on weekends and US holidays.",
+        "button_label": "Request appointment",
+        "success_message": "<p>Thank you! Your appointment request has been received. We'll email you to confirm your time.</p>",
+        "footnote": "<p>This is a request — your appointment is booked once we confirm it by email.</p>",
+        "subject": "Appointment booking",
+        "email_time_zone": "America/New_York",
         "padding_top_desktop": 0,
         "padding_bottom_desktop": 88,
         "padding_top_mobile": 0,
@@ -33,6 +74,8 @@
       }
     }
   },
-  "order": ["main", "booking"]
+  "order": [
+    "main",
+    "booking"
+  ]
 }
-
