@@ -6,7 +6,8 @@
  *
  * Name, email, phone and message have their own rules. Any other field
  * (contact[Business name], a <select>, …) is checked only for being filled
- * in, and only when it has the `required` attribute.
+ * in, and only when it has the `required` attribute. A booking date field
+ * ([data-booking-date]) uses the check booking-form.js puts on it.
  */
 (() => {
   const NAME_PATTERN = /^[\p{L}][\p{L}\s.'-]*$/u;
@@ -25,8 +26,8 @@
       if (!EMAIL_PATTERN.test(value) || value.includes('..')) return t.emailInvalid;
       return '';
     },
-    phone(value, t) {
-      if (!value) return ''; // optional
+    phone(value, t, field) {
+      if (!value) return field.required ? t.phoneRequired || t.required || '' : ''; // optional unless required
       const digits = value.replace(/\D/g, '');
       if (!/^\+?[\d\s().-]+$/.test(value) || digits.length < 10 || digits.length > 15) return t.phoneInvalid;
       return '';
@@ -45,7 +46,13 @@
 
   // contact[name] -> name, contact[Business name] -> Business name
   const keyOf = (field) => (field.name.match(/^contact\[([^\]]+)\]$/) || [])[1];
-  const ruleOf = (field) => rules[keyOf(field)] || (field.required ? requiredRule : null);
+  // Booking date fields carry their own check (assets/booking-form.js)
+  const bookingRule = (value, t, field) =>
+    typeof field.validateBooking === 'function' ? field.validateBooking(value) : requiredRule(value, t, field);
+  const ruleOf = (field) =>
+    field.hasAttribute('data-booking-date')
+      ? bookingRule
+      : rules[keyOf(field)] || (field.required ? requiredRule : null);
 
   const init = (form) => {
     if (form.dataset.validateReady) return;

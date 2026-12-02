@@ -1,0 +1,38 @@
+{
+  "sections": {
+    "main": {
+      "type": "main-page",
+      "settings": {
+        "eyebrow": "Appointments",
+        "width": "narrow",
+        "padding_top_desktop": 0,
+        "padding_bottom_desktop": 12,
+        "padding_top_mobile": 0,
+        "padding_bottom_mobile": 0
+      }
+    },
+    "booking": {
+      "type": "booking-form",
+      "blocks": {
+        "appointment_type": {
+          "type": "dropdown",
+          "settings": {
+            "label": "Appointment type",
+            "options": "In person\nVideo call",
+            "required": true
+          }
+        }
+      },
+      "block_order": ["appointment_type"],
+      "settings": {
+        "image": "shopify://shop_images/hero.avif",
+        "padding_top_desktop": 0,
+        "padding_bottom_desktop": 88,
+        "padding_top_mobile": 0,
+        "padding_bottom_mobile": 56
+      }
+    }
+  },
+  "order": ["main", "booking"]
+}
+

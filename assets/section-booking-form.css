@@ -1,0 +1,48 @@
+/* Booking form: builds on section-contact-feature.css */
+.booking-form__field--full,
+.booking-form__footnote {
+  grid-column: 1 / -1;
+}
+
+.booking-form__select {
+  display: flex;
+  width: 100%;
+}
+
+.booking-form__select select.field__input {
+  min-height: 3rem;
+  padding-inline-end: 2.5rem;
+  border: 1px solid rgb(0 0 0 / 0.12);
+  border-block-end-color: var(--color-accent);
+  appearance: none;
+  cursor: pointer;
+}
+
+.booking-form__date {
+  cursor: pointer;
+}
+
+.booking-form__date::-webkit-calendar-picker-indicator {
+  cursor: pointer;
+}
+
+.booking-form__hint {
+  margin: -0.25rem 0 0;
+  font-size: 0.8125rem;
+  line-height: 1.4;
+  color: color-mix(in srgb, var(--color-foreground) 70%, transparent);
+}
+
+.booking-form__hint:empty {
+  display: none;
+}
+
+.booking-form__footnote {
+  font-size: 0.875rem;
+  line-height: 1.5;
+  color: color-mix(in srgb, var(--color-foreground) 70%, transparent);
+}
+
+.booking-form__done > * + * {
+  margin-block-start: 0.5em;
+}

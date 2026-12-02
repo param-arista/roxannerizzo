@@ -304,6 +304,18 @@
         "summary": "Please fix the highlighted fields and try again.",
         "server": "Sorry, your message could not be sent:"
       }
+    },
+    "booking": {
+      "date": "Preferred date",
+      "time": "Preferred time",
+      "choose": "Select an option",
+      "errors": {
+        "required": "Please fill in this field.",
+        "phone_required": "Please enter your phone number.",
+        "service_required": "Please choose a service.",
+        "time_required": "Please choose a time.",
+        "option_required": "Please choose an option."
+      }
     }
   }
 }

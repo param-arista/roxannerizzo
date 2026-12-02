@@ -1,0 +1,698 @@
+{% comment %}
+  Book an appointment: Shopify's contact form with booking fields (service,
+  preferred date, preferred time, notes) beside an image, in the same frame
+  as the "Contact form with image" section. Submissions arrive at the
+  store's sender email (Settings → Notifications) like any contact form;
+  each field is a row in that email.
+
+  Date rules (closed weekdays, US federal holidays, extra closed dates,
+  notice period, how far ahead) are checked in the browser by
+  booking-form.js and shown under the field. This is a request form: it
+  doesn't hold slots, so two visitors can ask for the same time — the
+  team confirms each request by email.
+{% endcomment %}
+
+{{ 'section-contact-feature.css' | asset_url | stylesheet_tag }}
+{{ 'section-booking-form.css' | asset_url | stylesheet_tag }}
+<script src="{{ 'booking-form.js' | asset_url }}" defer="defer"></script>
+<script src="{{ 'contact-form.js' | asset_url }}" defer="defer"></script>
+
+{%- liquid
+  assign s = section.settings
+  assign heading_id = 'BookingHeading-' | append: section.id
+  assign form_id = 'BookingForm-' | append: section.id
+
+  assign services = s.services | newline_to_br | split: '<br />'
+  assign time_slots = s.time_slots | newline_to_br | split: '<br />'
+
+  assign closed_days = ''
+  if s.closed_monday
+    assign closed_days = closed_days | append: '1,'
+  endif
+  if s.closed_tuesday
+    assign closed_days = closed_days | append: '2,'
+  endif
+  if s.closed_wednesday
+    assign closed_days = closed_days | append: '3,'
+  endif
+  if s.closed_thursday
+    assign closed_days = closed_days | append: '4,'
+  endif
+  if s.closed_friday
+    assign closed_days = closed_days | append: '5,'
+  endif
+  if s.closed_saturday
+    assign closed_days = closed_days | append: '6,'
+  endif
+  if s.closed_sunday
+    assign closed_days = closed_days | append: '0,'
+  endif
+
+  assign extra_closed = s.closed_dates | newline_to_br | strip_newlines | replace: '<br />', ','
+-%}
+
+<section
+  class="section contact-feature booking-form"
+  {% if s.heading != blank %}
+    aria-labelledby="{{ heading_id }}"
+  {% endif %}
+>
+  <div class="page-width">
+    <div class="contact-feature__frame">
+      {%- if s.side_label != blank -%}
+        <p class="contact-feature__side-label" aria-hidden="true">{{ s.side_label | escape }}</p>
+      {%- endif -%}
+
+      <div class="contact-feature__media">
+        {%- if s.image != blank -%}
+          {{
+            s.image
+            | image_url: width: 1200
+            | image_tag:
+              widths: '480, 720, 960, 1200',
+              sizes: '(min-width: 990px) 36vw, 100vw',
+              loading: 'lazy',
+              alt: s.image.alt
+          }}
+        {%- else -%}
+          {{ 'lifestyle-1' | placeholder_svg_tag }}
+        {%- endif -%}
+      </div>
+
+      <div class="contact-feature__content">
+        {%- if s.eyebrow != blank -%}
+          <p class="eyebrow">{{ s.eyebrow | escape }}</p>
+        {%- endif -%}
+        {%- if s.heading != blank -%}
+          <h2 class="contact-feature__heading" id="{{ heading_id }}">{{ s.heading | escape }}</h2>
+        {%- endif -%}
+        {%- if s.text != blank -%}
+          <div class="contact-feature__text">{{ s.text }}</div>
+        {%- endif -%}
+
+        {%- form 'contact', id: form_id, class: 'contact-feature__form booking-form__form', novalidate: 'novalidate' -%}
+          <script type="application/json" data-contact-messages>
+            {
+              "nameRequired": {{ 'sections.contact.errors.name_required' | t | json }},
+              "nameInvalid": {{ 'sections.contact.errors.name_invalid' | t | json }},
+              "emailRequired": {{ 'sections.contact.errors.email_required' | t | json }},
+              "emailInvalid": {{ 'sections.contact.errors.email_invalid' | t | json }},
+              "phoneRequired": {{ 'sections.booking.errors.phone_required' | t | json }},
+              "phoneInvalid": {{ 'sections.contact.errors.phone_invalid' | t | json }},
+              "messageTooLong": {{ 'sections.contact.errors.message_too_long' | t | json }},
+              "required": {{ 'sections.booking.errors.required' | t | json }},
+              "summary": {{ 'sections.contact.errors.summary' | t | json }},
+              "sending": {{ 'sections.contact.sending' | t | json }}
+            }
+          </script>
+
+          {%- if form.posted_successfully? -%}
+            <div class="contact-feature__status contact-feature__status--success booking-form__done" role="status" tabindex="-1" autofocus>
+              {{ s.success_message }}
+            </div>
+          {%- elsif form.errors -%}
+            <div class="contact-feature__status contact-feature__status--error" role="alert" tabindex="-1" autofocus>
+              <span>{{ 'sections.contact.errors.server' | t }}</span>
+              {{ form.errors | default_errors }}
+            </div>
+          {%- endif -%}
+
+          <div class="contact-feature__status contact-feature__status--error" role="alert" data-error-summary hidden></div>
+
+          {%- if s.subject != blank -%}
+            <input type="hidden" name="contact[subject]" value="{{ s.subject | escape }}">
+          {%- endif -%}
+
+          <div class="contact-feature__field">
+            <label class="contact-feature__label" for="{{ form_id }}-name">{{ 'sections.contact.name' | t }}*</label>
+            <input
+              class="field__input"
+              type="text"
+              id="{{ form_id }}-name"
+              name="contact[name]"
+              autocomplete="name"
+              required
+              maxlength="60"
+              aria-describedby="{{ form_id }}-name-error"
+              placeholder="{{ 'sections.contact.name_placeholder' | t }}"
+              value="{{ form.name }}"
+            >
+            <p class="contact-feature__error" id="{{ form_id }}-name-error" data-error-for="name" hidden></p>
+          </div>
+
+          <div class="contact-feature__field">
+            <label class="contact-feature__label" for="{{ form_id }}-email">{{ 'sections.contact.email' | t }}*</label>
+            <input
+              class="field__input"
+              type="email"
+              id="{{ form_id }}-email"
+              name="contact[email]"
+              autocomplete="email"
+              spellcheck="false"
+              autocapitalize="off"
+              required
+              maxlength="100"
+              aria-describedby="{{ form_id }}-email-error"
+              placeholder="{{ 'sections.contact.email_placeholder' | t }}"
+              value="{{ form.email }}"
+              {% if form.errors contains 'email' %}
+                aria-invalid="true"
+              {% endif %}
+            >
+            <p class="contact-feature__error" id="{{ form_id }}-email-error" data-error-for="email" hidden></p>
+          </div>
+
+          <div class="contact-feature__field">
+            <label class="contact-feature__label" for="{{ form_id }}-phone">
+              {{- 'sections.contact.phone' | t }}{% if s.phone_required %}*{% endif -%}
+            </label>
+            <input
+              class="field__input"
+              type="tel"
+              id="{{ form_id }}-phone"
+              name="contact[phone]"
+              autocomplete="tel"
+              inputmode="tel"
+              maxlength="20"
+              {% if s.phone_required %}
+                required
+              {% endif %}
+              aria-describedby="{{ form_id }}-phone-error"
+              placeholder="{{ s.phone_placeholder | escape }}"
+              value="{{ form.phone }}"
+            >
+            <p class="contact-feature__error" id="{{ form_id }}-phone-error" data-error-for="phone" hidden></p>
+          </div>
+
+          {%- if s.services != blank -%}
+            <div class="contact-feature__field">
+              <label class="contact-feature__label" for="{{ form_id }}-service">{{ s.service_label | escape }}*</label>
+              <div class="select booking-form__select">
+                <select
+                  class="field__input"
+                  id="{{ form_id }}-service"
+                  name="contact[{{ s.service_label | escape }}]"
+                  required
+                  data-error-required="{{ 'sections.booking.errors.service_required' | t | escape }}"
+                  aria-describedby="{{ form_id }}-service-error"
+                >
+                  <option value="">{{ 'sections.booking.choose' | t }}</option>
+                  {%- for service in services -%}
+                    {%- assign service = service | strip -%}
+                    {%- if service != blank -%}
+                      <option value="{{ service | escape }}">{{ service | escape }}</option>
+                    {%- endif -%}
+                  {%- endfor -%}
+                </select>
+                {%- render 'icon', name: 'chevron-right', class: 'select__chevron' -%}
+              </div>
+              <p class="contact-feature__error" id="{{ form_id }}-service-error" data-error-for="{{ s.service_label | escape }}" hidden></p>
+            </div>
+          {%- endif -%}
+
+          {%- liquid
+            assign date_label = 'sections.booking.date' | t
+            assign time_label = 'sections.booking.time' | t
+          -%}
+          <div class="contact-feature__field">
+            <label class="contact-feature__label" for="{{ form_id }}-date">{{ date_label }}*</label>
+            <input
+              class="field__input booking-form__date"
+              type="date"
+              id="{{ form_id }}-date"
+              name="contact[{{ date_label }}]"
+              required
+              data-booking-date
+              data-min-days="{{ s.min_notice_days }}"
+              data-max-days="{{ s.max_days_ahead }}"
+              data-closed-days="{{ closed_days }}"
+              data-us-holidays="{{ s.closed_us_holidays }}"
+              data-us-extra-days="{{ s.closed_us_extra_days }}"
+              data-closed-dates="{{ extra_closed | escape }}"
+              aria-describedby="{{ form_id }}-date-hint {{ form_id }}-date-error"
+            >
+            <p class="booking-form__hint" id="{{ form_id }}-date-hint" data-date-hint>
+              {{- s.date_hint | escape -}}
+            </p>
+            <p class="contact-feature__error" id="{{ form_id }}-date-error" data-error-for="{{ date_label }}" hidden></p>
+          </div>
+
+          {%- if s.time_slots != blank -%}
+            <div class="contact-feature__field">
+              <label class="contact-feature__label" for="{{ form_id }}-time">{{ time_label }}*</label>
+              <div class="select booking-form__select">
+                <select
+                  class="field__input"
+                  id="{{ form_id }}-time"
+                  name="contact[{{ time_label }}]"
+                  required
+                  data-error-required="{{ 'sections.booking.errors.time_required' | t | escape }}"
+                  aria-describedby="{{ form_id }}-time-error"
+                >
+                  <option value="">{{ 'sections.booking.choose' | t }}</option>
+                  {%- for slot in time_slots -%}
+                    {%- assign slot = slot | strip -%}
+                    {%- if slot != blank -%}
+                      <option value="{{ slot | escape }}">{{ slot | escape }}</option>
+                    {%- endif -%}
+                  {%- endfor -%}
+                </select>
+                {%- render 'icon', name: 'chevron-right', class: 'select__chevron' -%}
+              </div>
+              <p class="contact-feature__error" id="{{ form_id }}-time-error" data-error-for="{{ time_label }}" hidden></p>
+            </div>
+          {%- endif -%}
+
+          {%- for block in section.blocks -%}
+            {%- liquid
+              assign b = block.settings
+              assign field_id = form_id | append: '-' | append: block.id
+            -%}
+            <div class="contact-feature__field{% if block.type == 'long_text' %} booking-form__field--full{% endif %}" {{ block.shopify_attributes }}>
+              <label class="contact-feature__label" for="{{ field_id }}">
+                {{- b.label | escape }}{% if b.required %}*{% endif -%}
+              </label>
+              {%- case block.type -%}
+                {%- when 'dropdown' -%}
+                  {%- assign options = b.options | newline_to_br | split: '<br />' -%}
+                  <div class="select booking-form__select">
+                    <select
+                      class="field__input"
+                      id="{{ field_id }}"
+                      name="contact[{{ b.label | escape }}]"
+                      {% if b.required %}
+                        required
+                      {% endif %}
+                      data-error-required="{{ 'sections.booking.errors.option_required' | t | escape }}"
+                      aria-describedby="{{ field_id }}-error"
+                    >
+                      <option value="">{{ 'sections.booking.choose' | t }}</option>
+                      {%- for option in options -%}
+                        {%- assign option = option | strip -%}
+                        {%- if option != blank -%}
+                          <option value="{{ option | escape }}">{{ option | escape }}</option>
+                        {%- endif -%}
+                      {%- endfor -%}
+                    </select>
+                    {%- render 'icon', name: 'chevron-right', class: 'select__chevron' -%}
+                  </div>
+                {%- when 'long_text' -%}
+                  <textarea
+                    class="field__input contact-feature__message"
+                    id="{{ field_id }}"
+                    name="contact[{{ b.label | escape }}]"
+                    rows="2"
+                    maxlength="1000"
+                    {% if b.required %}
+                      required
+                    {% endif %}
+                    aria-describedby="{{ field_id }}-error"
+                    placeholder="{{ b.placeholder | escape }}"
+                  ></textarea>
+                {%- else -%}
+                  <input
+                    class="field__input"
+                    type="text"
+                    id="{{ field_id }}"
+                    name="contact[{{ b.label | escape }}]"
+                    maxlength="200"
+                    {% if b.required %}
+                      required
+                    {% endif %}
+                    aria-describedby="{{ field_id }}-error"
+                    placeholder="{{ b.placeholder | escape }}"
+                  >
+              {%- endcase -%}
+              <p class="contact-feature__error" id="{{ field_id }}-error" data-error-for="{{ b.label | escape }}" hidden></p>
+            </div>
+          {%- endfor -%}
+
+          <div class="contact-feature__field booking-form__field--full">
+            <label class="contact-feature__label" for="{{ form_id }}-message">{{ s.notes_label | escape }}</label>
+            <textarea
+              class="field__input contact-feature__message"
+              id="{{ form_id }}-message"
+              name="contact[body]"
+              rows="2"
+              maxlength="1000"
+              aria-describedby="{{ form_id }}-message-error"
+              placeholder="{{ s.notes_placeholder | escape }}"
+            >
+              {{- form.body -}}
+            </textarea>
+            <p class="contact-feature__error" id="{{ form_id }}-message-error" data-error-for="body" hidden></p>
+          </div>
+
+          <button type="submit" class="button contact-feature__submit">
+            {{- s.button_label | escape }}
+            {% render 'icon', name: 'arrow-right' -%}
+          </button>
+
+          {%- if s.footnote != blank -%}
+            <div class="booking-form__footnote">{{ s.footnote }}</div>
+          {%- endif -%}
+        {%- endform -%}
+      </div>
+    </div>
+  </div>
+</section>
+
+{%- render 'section-spacing', section: section -%}
+
+{% schema %}
+{
+  "name": "Booking form",
+  "tag": "div",
+  "class": "booking-form-section",
+  "settings": [
+    {
+      "type": "image_picker",
+      "id": "image",
+      "label": "Image"
+    },
+    {
+      "type": "text",
+      "id": "side_label",
+      "label": "Vertical side label",
+      "default": "The personal beauty experience"
+    },
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "Eyebrow",
+      "default": "Book an appointment"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Your time with Roxanne"
+    },
+    {
+      "type": "richtext",
+      "id": "text",
+      "label": "Text",
+      "default": "<p>Pick a day and time that suits you and tell us a little about what you're looking for. We'll confirm your appointment by email.</p>"
+    },
+    {
+      "type": "header",
+      "content": "Fields"
+    },
+    {
+      "type": "text",
+      "id": "phone_placeholder",
+      "label": "Phone placeholder",
+      "default": "(000) 000-0000"
+    },
+    {
+      "type": "checkbox",
+      "id": "phone_required",
+      "label": "Phone number is required",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "service_label",
+      "label": "Service label",
+      "default": "Service"
+    },
+    {
+      "type": "textarea",
+      "id": "services",
+      "label": "Services",
+      "info": "One per line. Leave empty to hide the field.",
+      "default": "Personal consultation\nBronze Glow application\nProduct demo\nSomething else"
+    },
+    {
+      "type": "textarea",
+      "id": "time_slots",
+      "label": "Time slots",
+      "info": "One per line. Leave empty to hide the field.",
+      "default": "10:00 AM\n11:00 AM\n12:00 PM\n2:00 PM\n3:00 PM\n4:00 PM"
+    },
+    {
+      "type": "text",
+      "id": "notes_label",
+      "label": "Notes label",
+      "default": "Anything we should know?"
+    },
+    {
+      "type": "text",
+      "id": "notes_placeholder",
+      "label": "Notes placeholder",
+      "default": "Skin type, occasion, questions…"
+    },
+    {
+      "type": "header",
+      "content": "Available dates"
+    },
+    {
+      "type": "paragraph",
+      "content": "Visitors can't pick a closed day: the form explains why and asks for another date."
+    },
+    {
+      "type": "range",
+      "id": "min_notice_days",
+      "min": 0,
+      "max": 14,
+      "step": 1,
+      "unit": "d",
+      "label": "Earliest booking (days from today)",
+      "default": 1
+    },
+    {
+      "type": "range",
+      "id": "max_days_ahead",
+      "min": 7,
+      "max": 182,
+      "step": 7,
+      "unit": "d",
+      "label": "Latest booking (days from today)",
+      "default": 91
+    },
+    {
+      "type": "checkbox",
+      "id": "closed_saturday",
+      "label": "Closed on Saturdays",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "closed_sunday",
+      "label": "Closed on Sundays",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "closed_monday",
+      "label": "Closed on Mondays",
+      "default": false
+    },
+    {
+      "type": "checkbox",
+      "id": "closed_tuesday",
+      "label": "Closed on Tuesdays",
+      "default": false
+    },
+    {
+      "type": "checkbox",
+      "id": "closed_wednesday",
+      "label": "Closed on Wednesdays",
+      "default": false
+    },
+    {
+      "type": "checkbox",
+      "id": "closed_thursday",
+      "label": "Closed on Thursdays",
+      "default": false
+    },
+    {
+      "type": "checkbox",
+      "id": "closed_friday",
+      "label": "Closed on Fridays",
+      "default": false
+    },
+    {
+      "type": "checkbox",
+      "id": "closed_us_holidays",
+      "label": "Closed on US federal holidays",
+      "info": "New Year's Day, Martin Luther King Jr. Day, Presidents' Day, Memorial Day, Juneteenth, Independence Day, Labor Day, Columbus Day, Veterans Day, Thanksgiving and Christmas. A holiday on a weekend also closes the observed Friday or Monday.",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "closed_us_extra_days",
+      "label": "Also closed on other US holiday-season days",
+      "info": "Christmas Eve, the day after Thanksgiving and New Year's Eve.",
+      "default": false
+    },
+    {
+      "type": "textarea",
+      "id": "closed_dates",
+      "label": "Other closed dates",
+      "info": "One per line as YYYY-MM-DD, e.g. 2026-12-31 — vacations, events."
+    },
+    {
+      "type": "text",
+      "id": "date_hint",
+      "label": "Date hint",
+      "info": "Shown under the date field.",
+      "default": "Weekdays only — closed on weekends and US holidays."
+    },
+    {
+      "type": "header",
+      "content": "Submit"
+    },
+    {
+      "type": "text",
+      "id": "button_label",
+      "label": "Button label",
+      "default": "Request appointment"
+    },
+    {
+      "type": "richtext",
+      "id": "success_message",
+      "label": "Message after sending",
+      "default": "<p>Thank you! Your appointment request has been received. We'll email you to confirm your time.</p>"
+    },
+    {
+      "type": "richtext",
+      "id": "footnote",
+      "label": "Note under the button",
+      "default": "<p>This is a request — your appointment is booked once we confirm it by email.</p>"
+    },
+    {
+      "type": "text",
+      "id": "subject",
+      "label": "Email subject",
+      "info": "Added to the email you receive, so these requests are easy to filter.",
+      "default": "Appointment booking"
+    },
+    {
+      "type": "header",
+      "content": "Section spacing"
+    },
+    {
+      "type": "range",
+      "id": "padding_top_desktop",
+      "min": 0,
+      "max": 200,
+      "step": 4,
+      "unit": "px",
+      "label": "Desktop padding top",
+      "default": 88
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom_desktop",
+      "min": 0,
+      "max": 200,
+      "step": 4,
+      "unit": "px",
+      "label": "Desktop padding bottom",
+      "default": 88
+    },
+    {
+      "type": "range",
+      "id": "padding_top_mobile",
+      "min": 0,
+      "max": 120,
+      "step": 4,
+      "unit": "px",
+      "label": "Mobile padding top",
+      "default": 56
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom_mobile",
+      "min": 0,
+      "max": 120,
+      "step": 4,
+      "unit": "px",
+      "label": "Mobile padding bottom",
+      "default": 56
+    }
+  ],
+  "blocks": [
+    {
+      "type": "text",
+      "name": "Extra field: short text",
+      "settings": [
+        {
+          "type": "text",
+          "id": "label",
+          "label": "Label",
+          "info": "Also the row name in the email. Keep labels unique.",
+          "default": "How did you hear about us?"
+        },
+        {
+          "type": "text",
+          "id": "placeholder",
+          "label": "Placeholder"
+        },
+        {
+          "type": "checkbox",
+          "id": "required",
+          "label": "Required",
+          "default": false
+        }
+      ]
+    },
+    {
+      "type": "long_text",
+      "name": "Extra field: long text",
+      "settings": [
+        {
+          "type": "text",
+          "id": "label",
+          "label": "Label",
+          "info": "Also the row name in the email. Keep labels unique.",
+          "default": "Details"
+        },
+        {
+          "type": "text",
+          "id": "placeholder",
+          "label": "Placeholder"
+        },
+        {
+          "type": "checkbox",
+          "id": "required",
+          "label": "Required",
+          "default": false
+        }
+      ]
+    },
+    {
+      "type": "dropdown",
+      "name": "Extra field: dropdown",
+      "settings": [
+        {
+          "type": "text",
+          "id": "label",
+          "label": "Label",
+          "info": "Also the row name in the email. Keep labels unique.",
+          "default": "Appointment type"
+        },
+        {
+          "type": "textarea",
+          "id": "options",
+          "label": "Options",
+          "info": "One per line.",
+          "default": "In person\nVideo call"
+        },
+        {
+          "type": "checkbox",
+          "id": "required",
+          "label": "Required",
+          "default": true
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Booking form"
+    }
+  ]
+}
+{% endschema %}
