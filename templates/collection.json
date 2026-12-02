@@ -12,7 +12,7 @@
     "main": {
       "type": "main-collection",
       "settings": {
-        "eyebrow": "Shop",
+        "eyebrow": "",
         "show_description": true,
         "show_image": true,
         "placeholder_image": "shopify://shop_images/plpimg.webp",
