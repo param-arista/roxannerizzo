@@ -99,29 +99,39 @@
       field.addEventListener('change', recheck); // <select>
     });
 
-    form.addEventListener('submit', (event) => {
-      const invalid = fields.filter((field) => !check(field));
-      if (invalid.length) {
-        event.preventDefault();
-        if (summary) {
-          summary.textContent = t.summary;
-          summary.hidden = false;
+    // Capture phase + stopImmediatePropagation: Shopify's hCaptcha adds its
+    // own submit listener to contact forms that always sends the form, so
+    // an invalid form has to stop it from running at all.
+    form.addEventListener(
+      'submit',
+      (event) => {
+        const invalid = fields.filter((field) => !check(field));
+        if (invalid.length) {
+          event.preventDefault();
+          event.stopImmediatePropagation();
+          if (summary) {
+            summary.textContent = t.summary;
+            summary.hidden = false;
+          }
+          invalid[0].focus();
+          return;
         }
-        invalid[0].focus();
-        return;
-      }
-      if (summary) summary.hidden = true;
-      // Trim values and stop double submits
-      fields.forEach((field) => {
-        if (field.tagName !== 'SELECT') field.value = field.value.trim();
-      });
-      if (submit) {
-        submit.disabled = true;
-        submit.setAttribute('aria-busy', 'true');
-        submit.dataset.label = submit.firstChild.textContent;
-        submit.firstChild.textContent = t.sending + ' ';
-      }
-    });
+        if (summary) summary.hidden = true;
+        // Trim values and stop double submits
+        fields.forEach((field) => {
+          if (field.tagName !== 'SELECT') field.value = field.value.trim();
+        });
+        if (submit) {
+          submit.disabled = true;
+          submit.setAttribute('aria-busy', 'true');
+          submit.dataset.label = submit.firstChild.textContent;
+          submit.firstChild.textContent = t.sending + ' ';
+        }
+        // Let other scripts add their last fields (booking-form.js)
+        form.dispatchEvent(new CustomEvent('contact:valid', { bubbles: true }));
+      },
+      true
+    );
   };
 
   const initAll = () => document.querySelectorAll(FORMS).forEach(init);

@@ -197,8 +197,8 @@
                   aria-describedby="{{ form_id }}-service-error"
                 >
                   <option value="">{{ 'sections.booking.choose' | t }}</option>
-                  {%- for service in services -%}
-                    {%- assign service = service | strip -%}
+                  {%- for raw_service in services -%}
+                    {%- assign service = raw_service | strip -%}
                     {%- if service != blank -%}
                       <option value="{{ service | escape }}">{{ service | escape }}</option>
                     {%- endif -%}
@@ -229,6 +229,7 @@
               data-us-holidays="{{ s.closed_us_holidays }}"
               data-us-extra-days="{{ s.closed_us_extra_days }}"
               data-closed-dates="{{ extra_closed | escape }}"
+              data-time-zone="{{ s.email_time_zone | escape }}"
               aria-describedby="{{ form_id }}-date-hint {{ form_id }}-date-error"
             >
             <p class="booking-form__hint" id="{{ form_id }}-date-hint" data-date-hint>
@@ -250,8 +251,8 @@
                   aria-describedby="{{ form_id }}-time-error"
                 >
                   <option value="">{{ 'sections.booking.choose' | t }}</option>
-                  {%- for slot in time_slots -%}
-                    {%- assign slot = slot | strip -%}
+                  {%- for raw_slot in time_slots -%}
+                    {%- assign slot = raw_slot | strip -%}
                     {%- if slot != blank -%}
                       <option value="{{ slot | escape }}">{{ slot | escape }}</option>
                     {%- endif -%}
@@ -287,8 +288,8 @@
                       aria-describedby="{{ field_id }}-error"
                     >
                       <option value="">{{ 'sections.booking.choose' | t }}</option>
-                      {%- for option in options -%}
-                        {%- assign option = option | strip -%}
+                      {%- for raw_option in options -%}
+                        {%- assign option = raw_option | strip -%}
                         {%- if option != blank -%}
                           <option value="{{ option | escape }}">{{ option | escape }}</option>
                         {%- endif -%}
@@ -567,6 +568,21 @@
       "label": "Email subject",
       "info": "Added to the email you receive, so these requests are easy to filter.",
       "default": "Appointment booking"
+    },
+    {
+      "type": "select",
+      "id": "email_time_zone",
+      "label": "Time zone for \"Submitted on\" in the email",
+      "options": [
+        { "value": "America/New_York", "label": "Eastern (New York)" },
+        { "value": "America/Chicago", "label": "Central (Chicago)" },
+        { "value": "America/Denver", "label": "Mountain (Denver)" },
+        { "value": "America/Phoenix", "label": "Arizona (Phoenix)" },
+        { "value": "America/Los_Angeles", "label": "Pacific (Los Angeles)" },
+        { "value": "America/Anchorage", "label": "Alaska (Anchorage)" },
+        { "value": "Pacific/Honolulu", "label": "Hawaii (Honolulu)" }
+      ],
+      "default": "America/New_York"
     },
     {
       "type": "header",

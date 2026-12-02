@@ -5,6 +5,8 @@
  * closed day gets a message under the field instead of being submitted:
  * notice period, how far ahead, closed weekdays, US federal holidays
  * (with observed Friday / Monday), optional extra days, other closed dates.
+ * Once the form passes (contact-form.js's `contact:valid`), it adds
+ * "Submitted on" and the date with its weekday for the admin email.
  */
 (() => {
   const DAY_NAMES = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
@@ -118,6 +120,57 @@
       return '';
     };
   };
+
+  const hidden = (form, name, value, after) => {
+    const input = document.createElement('input');
+    input.type = 'hidden';
+    input.name = name;
+    input.value = value;
+    input.dataset.bookingAdded = 'true';
+    if (after) after.insertAdjacentElement('afterend', input);
+    else form.appendChild(input);
+  };
+
+  const restore = (form) => {
+    form.querySelectorAll('[data-booking-added]').forEach((input) => input.remove());
+    form.querySelectorAll('[data-booking-date][data-name]').forEach((field) => {
+      field.name = field.dataset.name;
+      delete field.dataset.name;
+    });
+  };
+
+  // contact-form.js fires this once every field (the date included) has
+  // passed: add what the email should show — the date with its weekday,
+  // and when the request was sent (Shopify's own "New customer message on
+  // …" line doesn't print the date).
+  document.addEventListener('contact:valid', (event) => {
+    const form = event.target;
+    if (!(form instanceof HTMLFormElement) || !form.matches('.booking-form__form')) return;
+    const field = form.querySelector('[data-booking-date]');
+    if (!field) return;
+
+    restore(form);
+    const d = parse(field.value.trim());
+    if (d) {
+      field.dataset.name = field.name;
+      hidden(form, field.name, d.toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' }), field);
+      field.removeAttribute('name');
+    }
+
+    const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric', hour: 'numeric', minute: '2-digit', timeZoneName: 'short' };
+    let sent;
+    try {
+      sent = new Date().toLocaleString('en-US', { ...options, timeZone: field.dataset.timeZone || undefined });
+    } catch (e) {
+      sent = new Date().toLocaleString('en-US', options); // unknown zone: the visitor's own
+    }
+    hidden(form, 'contact[Submitted on]', sent);
+  });
+
+  // Back from the browser cache: put the date field back as it was
+  window.addEventListener('pageshow', (event) => {
+    if (event.persisted) document.querySelectorAll('.booking-form__form').forEach(restore);
+  });
 
   const initAll = () => document.querySelectorAll('[data-booking-date]').forEach(init);
   document.addEventListener('shopify:section:load', initAll);
