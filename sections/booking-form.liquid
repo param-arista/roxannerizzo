@@ -109,6 +109,9 @@
           {%- if form.posted_successfully? -%}
             <div class="contact-feature__status contact-feature__status--success booking-form__done" role="status" tabindex="-1" autofocus>
               {{ s.success_message }}
+              {%- if s.footnote != blank -%}
+                <div class="booking-form__done-note">{{ s.footnote }}</div>
+              {%- endif -%}
             </div>
           {%- elsif form.errors -%}
             <div class="contact-feature__status contact-feature__status--error" role="alert" tabindex="-1" autofocus>
@@ -349,7 +352,9 @@
           </button>
 
           {%- if s.footnote != blank -%}
-            <div class="booking-form__footnote">{{ s.footnote }}</div>
+            <div class="booking-form__footnote{% if form.posted_successfully? %} booking-form__footnote--sent{% endif %}">
+              {{- s.footnote -}}
+            </div>
           {%- endif -%}
         {%- endform -%}
       </div>
