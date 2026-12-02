@@ -43,8 +43,7 @@
   color: color-mix(in srgb, var(--color-foreground) 70%, transparent);
 }
 
-/* Sent: green box with the "booked once we confirm" note, and the note
-   under the button turns green too */
+/* Sent: the thank-you message in a green box */
 .booking-form__done {
   border-color: #2e7d32;
   background-color: #e8f5e9;
@@ -54,13 +53,4 @@
 
 .booking-form__done > * + * {
   margin-block-start: 0.5em;
-}
-
-.booking-form__done-note {
-  font-weight: 400;
-}
-
-.booking-form__footnote--sent {
-  color: #1b5e20;
-  font-weight: 600;
 }
