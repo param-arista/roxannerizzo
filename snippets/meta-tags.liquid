@@ -1,6 +1,20 @@
 <meta charset="utf-8">
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<script>
+  // iPhone / iPad zoom the page in when a form field with text under 16px is
+  // tapped. maximum-scale=1 stops that auto zoom for every field, the apps'
+  // too (Shopify Forms draws its own, which theme CSS can't resize). Only
+  // on iOS: there Safari still lets visitors pinch-zoom with it set, while
+  // on Android it would block pinch-zoom.
+  (function () {
+    var ios = /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+      (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    if (!ios) return;
+    var meta = document.querySelector('meta[name="viewport"]');
+    if (meta) meta.setAttribute('content', 'width=device-width,initial-scale=1,maximum-scale=1');
+  })();
+</script>
 
 {%- if settings.favicon != blank -%}
   <link rel="icon" type="image/png" sizes="32x32" href="{{ settings.favicon | image_url: width: 32, height: 32, crop: 'center', format: 'png' }}">

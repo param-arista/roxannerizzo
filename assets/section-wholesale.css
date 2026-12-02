@@ -252,14 +252,24 @@
   opacity: var(--ws-band-overlay, 0);
 }
 
+/* Top-aligned, not centred: the app form grows and shrinks as its error
+   messages appear and go, and a centred intro would move with it */
 .rr-ws-form-section__inner {
   display: grid;
   grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-  align-items: center;
+  align-items: start;
   gap: clamp(2.5rem, 5vw, 4.5rem);
   max-width: calc(var(--page-width, 1180px) + var(--page-margin, 1.5rem) * 2);
   margin: 0 auto;
   padding: clamp(3.5rem, 6vw, 5.5rem) var(--page-margin, 1.5rem);
+}
+
+/* Desktop: start a little lower so the text sits about where it did
+   beside the form, then stays put */
+@media (min-width: 990px) {
+  .rr-ws-form-section__intro {
+    padding-block-start: clamp(3rem, 7vw, 7.5rem);
+  }
 }
 
 .rr-ws-divider {

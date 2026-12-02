@@ -153,7 +153,14 @@
 
       {%- if app_count > 0 -%}
         {%- comment -%} App form (e.g. Shopify Forms) {%- endcomment -%}
-        <div class="rr-ws-app" id="{{ form_id }}">
+        <div
+          class="rr-ws-app"
+          id="{{ form_id }}"
+          {% if st.form_success_color != blank %}
+            data-ws-success-color="{{ st.form_success_color }}"
+          {% endif %}
+          data-ws-min-text="{{ st.form_min_text | default: 13 }}"
+        >
           {%- for block in section.blocks -%}
             {%- if block.type == '@app' -%}
               <div class="rr-ws-app__block" {{ block.shopify_attributes }}>
@@ -184,6 +191,135 @@
       target.focus({ preventScroll: true });
       history.replaceState(null, '', `#${target.id}`);
     });
+  })();
+
+  (() => {
+    // App form's "Success / Thank you" message in the chosen color (setting
+    // "Success message color"). Shopify Forms draws its form inside its own
+    // shadow root, which theme CSS can't reach, so this watches the form
+    // and, once the fields are gone and only the message is left, colors
+    // that message's text.
+    const FIELDS = 'input:not([type="hidden"]), textarea, select';
+
+    const roots = (node, list = []) => {
+      list.push(node);
+      node.querySelectorAll('*').forEach((el) => {
+        if (el.shadowRoot) roots(el.shadowRoot, list);
+      });
+      return list;
+    };
+
+    // Text in the app form smaller than the setting "Form small text size"
+    // (the consent note under the button is ~11px) is raised to it
+    const enlarge = (app, all) => {
+      const min = Number(app.dataset.wsMinText);
+      if (!min) return;
+      all.forEach((root) => {
+        root.querySelectorAll('*').forEach((el) => {
+          // Field labels ("First name*") float inside the field; keep their size
+          if (/^(STYLE|SCRIPT|SVG|PATH|INPUT|TEXTAREA|SELECT|LABEL|OPTION)$/i.test(el.tagName)) return;
+          if (el.closest('label')) return;
+          const ownText = [...el.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim());
+          if (!ownText) return;
+          if (parseFloat(getComputedStyle(el).fontSize) < min) {
+            el.style.setProperty('font-size', `${min}px`, 'important');
+            el.style.setProperty('line-height', '1.5', 'important');
+          }
+        });
+      });
+    };
+
+    const paint = (app) => {
+      const color = app.dataset.wsSuccessColor;
+      const all = roots(app);
+      enlarge(app, all);
+      if (!color) return;
+      // Fields showing: not sent yet. Only after the form has been seen
+      // and its fields are gone is what is left the success message (not
+      // the app's loading text).
+      if (all.some((root) => root.querySelector(FIELDS))) {
+        app.dataset.wsFormSeen = 'true';
+        return;
+      }
+      if (!app.dataset.wsFormSeen) return;
+      all.forEach((root) => {
+        root.querySelectorAll('*').forEach((el) => {
+          if (/^(STYLE|SCRIPT|SVG|PATH)$/i.test(el.tagName)) return;
+          const ownText = [...el.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim());
+          if (ownText) el.style.setProperty('color', color, 'important');
+        });
+      });
+    };
+
+    const watch = (app) => {
+      if (app.dataset.wsSuccessReady) return;
+      app.dataset.wsSuccessReady = 'true';
+      const observed = new WeakSet();
+      const observer = new MutationObserver(() => {
+        observeAll();
+        paint(app);
+      });
+      const observeAll = () =>
+        roots(app).forEach((root) => {
+          if (observed.has(root)) return;
+          observed.add(root);
+          observer.observe(root, { childList: true, subtree: true, characterData: true });
+        });
+      observeAll();
+      paint(app);
+    };
+
+    // Shopify Forms shows "Your entry exceeds the maximum length" when a
+    // field holds only spaces (its own bug). So a field never starts with a
+    // space: typed, pasted, auto-inserted, or left over after deleting the
+    // text. Spaces between words ("Roxanne Rizzo") stay.
+    if (!window.rrWholesaleSpaces) {
+      window.rrWholesaleSpaces = true;
+
+      // The app's form field (inside its shadow root) the event came from
+      const fieldOf = (event) => {
+        const path = event.composedPath();
+        if (!path.some((el) => el.classList && el.classList.contains('rr-ws-app'))) return null;
+        const field = path[0];
+        if (!field || !/^(INPUT|TEXTAREA)$/.test(field.tagName)) return null;
+        if (/^(email|password|tel|number|checkbox|radio|file|hidden)$/i.test(field.type)) return null;
+        return field;
+      };
+
+      // Space typed where only spaces are before the caret: don't add it
+      document.addEventListener(
+        'keydown',
+        (event) => {
+          if (event.key !== ' ' && event.key !== 'Spacebar') return;
+          const field = fieldOf(event);
+          if (!field) return;
+          const before = field.selectionStart == null ? field.value : field.value.slice(0, field.selectionStart);
+          if (!before.trim()) event.preventDefault();
+        },
+        true
+      );
+
+      // Any other way (paste, mobile keyboard, deleting the text before a
+      // space): strip the leading spaces and tell the app the new value, the
+      // way a typed change would (native setter + input event)
+      document.addEventListener(
+        'input',
+        (event) => {
+          const field = fieldOf(event);
+          if (!field) return;
+          const cleaned = field.value.replace(/^\s+/, '');
+          if (cleaned === field.value) return;
+          const proto = field.tagName === 'TEXTAREA' ? HTMLTextAreaElement.prototype : HTMLInputElement.prototype;
+          Object.getOwnPropertyDescriptor(proto, 'value').set.call(field, cleaned);
+          field.dispatchEvent(new Event('input', { bubbles: true, composed: true }));
+        },
+        true
+      );
+    }
+
+    const init = () => document.querySelectorAll('.rr-ws-app').forEach(watch);
+    init();
+    document.addEventListener('shopify:section:load', init);
   })();
 </script>
 
@@ -371,6 +507,24 @@
       "label": "Card width",
       "info": "Match it to your form's width (Shopify Forms: about 530px).",
       "default": 530
+    },
+    {
+      "type": "color",
+      "id": "form_success_color",
+      "label": "Success message color",
+      "info": "Text color of the form's \"Success / Thank you\" message after sending.",
+      "default": "#2E7D32"
+    },
+    {
+      "type": "range",
+      "id": "form_min_text",
+      "min": 11,
+      "max": 16,
+      "step": 1,
+      "unit": "px",
+      "label": "Form small text size",
+      "info": "Smallest text size in the app form, e.g. the note under the Send button.",
+      "default": 13
     }
   ],
   "blocks": [
