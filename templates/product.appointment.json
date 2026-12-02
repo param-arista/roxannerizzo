@@ -134,7 +134,6 @@
       "blocks": {
         "dropdown_KHraYz": {
           "type": "dropdown",
-          "disabled": true,
           "settings": {
             "label": "Appointment type",
             "options": "In person\nVideo call",
