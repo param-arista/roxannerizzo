@@ -45,7 +45,7 @@
         "phone_placeholder": "(000) 000-0000",
         "phone_required": true,
         "service_label": "Service",
-        "services": "Personal consultation\nBronze Glow application\nProduct demo\nSomething else",
+        "services": "",
         "time_slots": "10:00 AM\n11:00 AM\n12:00 PM\n2:00 PM\n3:00 PM\n4:00 PM",
         "notes_label": "Anything we should know?",
         "notes_placeholder": "Skin type, occasion, questions…",
