@@ -121,6 +121,209 @@
     };
   };
 
+  // ---- Calendar: replaces the browser's date picker so closed days are
+  // shown greyed out and can't be picked. The date input stays (visually
+  // hidden) as the value contact-form.js checks and the form sends; without
+  // this script the plain date input is used.
+  const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+  const SHORT_DAYS = ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'];
+  const startOfMonth = (d) => new Date(d.getFullYear(), d.getMonth(), 1);
+  const monthIndex = (d) => d.getFullYear() * 12 + d.getMonth();
+
+  const calendar = (field) => {
+    if (field.dataset.calendarReady || typeof field.validateBooking !== 'function') return;
+    field.dataset.calendarReady = 'true';
+
+    const id = field.id;
+    const min = parse(field.min);
+    const max = field.max ? parse(field.max) : null;
+    const isOpenDay = (d) => !field.validateBooking(iso(d));
+
+    // First day that can be booked: where the calendar opens
+    let firstOpen = null;
+    for (let d = min, i = 0; i < 400 && (!max || d <= max); d = addDays(d, 1), i++) {
+      if (isOpenDay(d)) {
+        firstOpen = d;
+        break;
+      }
+    }
+
+    const wrap = document.createElement('div');
+    wrap.className = 'booking-cal';
+
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.id = `${id}-button`;
+    button.className = 'field__input booking-cal__button';
+    button.setAttribute('aria-haspopup', 'dialog');
+    button.setAttribute('aria-expanded', 'false');
+    button.setAttribute('aria-describedby', field.getAttribute('aria-describedby') || '');
+    const buttonText = document.createElement('span');
+    button.appendChild(buttonText);
+    button.insertAdjacentHTML(
+      'beforeend',
+      '<svg class="booking-cal__icon" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><rect x="3" y="5" width="18" height="16" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M3 10h18M8 3v4M16 3v4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>'
+    );
+
+    const panel = document.createElement('div');
+    panel.className = 'booking-cal__panel';
+    panel.setAttribute('role', 'dialog');
+    panel.setAttribute('aria-label', 'Choose a date');
+    panel.hidden = true;
+    panel.innerHTML = `
+      <div class="booking-cal__head">
+        <button type="button" class="booking-cal__nav" data-step="-1" aria-label="Previous month">&#8249;</button>
+        <p class="booking-cal__title" aria-live="polite"></p>
+        <button type="button" class="booking-cal__nav" data-step="1" aria-label="Next month">&#8250;</button>
+      </div>
+      <table class="booking-cal__grid" role="grid">
+        <thead><tr>${SHORT_DAYS.map((d, i) => `<th scope="col" abbr="${DAY_NAMES[i]}">${d}</th>`).join('')}</tr></thead>
+        <tbody></tbody>
+      </table>
+      <p class="booking-cal__legend"><span class="booking-cal__swatch" aria-hidden="true"></span>Greyed-out days are closed</p>`;
+
+    wrap.append(button, panel);
+    field.insertAdjacentElement('afterend', wrap);
+    field.classList.add('booking-cal__native');
+    field.tabIndex = -1;
+    field.setAttribute('aria-hidden', 'true');
+    const label = field.form && field.form.querySelector(`label[for="${CSS.escape(id)}"]`);
+    if (label) label.htmlFor = button.id;
+
+    const title = panel.querySelector('.booking-cal__title');
+    const body = panel.querySelector('tbody');
+    const prev = panel.querySelector('[data-step="-1"]');
+    const next = panel.querySelector('[data-step="1"]');
+    let view = startOfMonth(firstOpen || min);
+    let focusDate = firstOpen || min;
+
+    const showValue = () => {
+      const d = parse(field.value);
+      buttonText.textContent = d
+        ? d.toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })
+        : 'Select a date';
+      button.classList.toggle('is-empty', !d);
+    };
+
+    const render = () => {
+      title.textContent = `${MONTHS[view.getMonth()]} ${view.getFullYear()}`;
+      prev.disabled = monthIndex(view) <= monthIndex(min);
+      next.disabled = Boolean(max) && monthIndex(view) >= monthIndex(max);
+      const selected = field.value;
+      const todayIso = iso(new Date());
+      const lead = view.getDay();
+      const days = new Date(view.getFullYear(), view.getMonth() + 1, 0).getDate();
+      let html = '';
+      for (let cell = 0; cell < Math.ceil((lead + days) / 7) * 7; cell++) {
+        if (cell % 7 === 0) html += '<tr>';
+        const day = cell - lead + 1;
+        if (day < 1 || day > days) {
+          html += '<td></td>';
+        } else {
+          const d = new Date(view.getFullYear(), view.getMonth(), day);
+          const value = iso(d);
+          const reason = field.validateBooking(value);
+          const classes = ['booking-cal__day'];
+          if (reason) classes.push('is-closed');
+          if (value === selected) classes.push('is-selected');
+          if (value === todayIso) classes.push('is-today');
+          const name = d.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' });
+          html += `<td><button type="button" class="${classes.join(' ')}" data-date="${value}" tabindex="${value === iso(focusDate) ? 0 : -1}"${reason ? ' aria-disabled="true"' : ''}${value === selected ? ' aria-selected="true"' : ''} aria-label="${name}${reason ? ', closed' : ''}"${reason ? ` title="${reason.replace(/"/g, '&quot;').replace(/ — .*$/, '')}"` : ''}>${day}</button></td>`;
+        }
+        if (cell % 7 === 6) html += '</tr>';
+      }
+      body.innerHTML = html;
+    };
+
+    const focusDay = () => {
+      const target = body.querySelector(`[data-date="${iso(focusDate)}"]`);
+      if (target) target.focus();
+    };
+
+    const onOutside = (event) => {
+      if (!wrap.contains(event.target)) close(false);
+    };
+
+    const open = () => {
+      const current = parse(field.value);
+      focusDate = current || firstOpen || min;
+      view = startOfMonth(focusDate);
+      render();
+      panel.hidden = false;
+      button.setAttribute('aria-expanded', 'true');
+      document.addEventListener('pointerdown', onOutside);
+      focusDay();
+    };
+
+    function close(returnFocus = true) {
+      if (panel.hidden) return;
+      panel.hidden = true;
+      button.setAttribute('aria-expanded', 'false');
+      document.removeEventListener('pointerdown', onOutside);
+      if (returnFocus) button.focus();
+    }
+
+    const choose = (value) => {
+      field.value = value;
+      showValue();
+      // Let contact-form.js re-check the field
+      field.dispatchEvent(new Event('input', { bubbles: true }));
+      field.dispatchEvent(new Event('change', { bubbles: true }));
+      field.dispatchEvent(new Event('blur'));
+      close();
+    };
+
+    const moveTo = (d) => {
+      if (d < min || (max && d > max)) return;
+      focusDate = d;
+      if (monthIndex(d) !== monthIndex(view)) view = startOfMonth(d);
+      render();
+      focusDay();
+    };
+
+    button.addEventListener('click', () => (panel.hidden ? open() : close()));
+    prev.addEventListener('click', () => {
+      view = new Date(view.getFullYear(), view.getMonth() - 1, 1);
+      render();
+    });
+    next.addEventListener('click', () => {
+      view = new Date(view.getFullYear(), view.getMonth() + 1, 1);
+      render();
+    });
+    body.addEventListener('click', (event) => {
+      const day = event.target.closest('[data-date]');
+      if (day && day.getAttribute('aria-disabled') !== 'true') choose(day.dataset.date);
+    });
+    panel.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        close();
+        return;
+      }
+      const day = event.target.closest('[data-date]');
+      if (!day) return;
+      const d = parse(day.dataset.date);
+      const steps = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7 };
+      if (event.key in steps) {
+        event.preventDefault();
+        moveTo(addDays(d, steps[event.key]));
+      } else if (event.key === 'PageUp' || event.key === 'PageDown') {
+        event.preventDefault();
+        moveTo(new Date(d.getFullYear(), d.getMonth() + (event.key === 'PageUp' ? -1 : 1), d.getDate()));
+      }
+    });
+
+    // contact-form.js focuses / marks the hidden input: pass it to the button
+    field.addEventListener('focus', () => button.focus());
+    new MutationObserver(() => {
+      button.classList.toggle('is-invalid', field.classList.contains('is-invalid'));
+      if (field.hasAttribute('aria-invalid')) button.setAttribute('aria-invalid', 'true');
+      else button.removeAttribute('aria-invalid');
+    }).observe(field, { attributes: true, attributeFilter: ['class', 'aria-invalid'] });
+
+    showValue();
+  };
+
   const hidden = (form, name, value, after) => {
     const input = document.createElement('input');
     input.type = 'hidden';
@@ -172,7 +375,11 @@
     if (event.persisted) document.querySelectorAll('.booking-form__form').forEach(restore);
   });
 
-  const initAll = () => document.querySelectorAll('[data-booking-date]').forEach(init);
+  const initAll = () =>
+    document.querySelectorAll('[data-booking-date]').forEach((field) => {
+      init(field);
+      calendar(field);
+    });
   document.addEventListener('shopify:section:load', initAll);
   initAll();
 })();
