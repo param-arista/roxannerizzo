@@ -120,7 +120,7 @@
           <div class="contact-feature__status contact-feature__status--error" role="alert" data-error-summary hidden></div>
 
           {%- if s.subject != blank -%}
-            <input type="hidden" name="contact[subject]" value="{{ s.subject | escape }}">
+            <input type="hidden" name="contact[Request type]" value="{{ s.subject | escape }}">
           {%- endif -%}
 
           <div class="contact-feature__field">
@@ -565,8 +565,8 @@
     {
       "type": "text",
       "id": "subject",
-      "label": "Email subject",
-      "info": "Added to the email you receive, so these requests are easy to filter.",
+      "label": "Request type",
+      "info": "Shown as \"Request type\" in the email you receive, so these messages are easy to filter. Shopify sets the email subject itself.",
       "default": "Appointment booking"
     },
     {
