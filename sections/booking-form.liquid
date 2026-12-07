@@ -52,7 +52,7 @@
 -%}
 
 <section
-  class="section contact-feature booking-form"
+  class="section contact-feature booking-form{% if template.name == 'page' %} booking-form--page{% endif %}"
   {% if s.heading != blank %}
     aria-labelledby="{{ heading_id }}"
   {% endif %}

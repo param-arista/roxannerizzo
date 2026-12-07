@@ -1,4 +1,27 @@
 /* Booking form: builds on section-contact-feature.css */
+
+/* Booking page only (not the appointment product page): the photo shows
+   whole at its own shape, no cropping, and sits closer to the form */
+.booking-form--page .contact-feature__media {
+  aspect-ratio: auto;
+}
+
+.booking-form--page .contact-feature__media img {
+  display: block;
+  height: auto;
+  object-fit: initial;
+}
+
+.booking-form--page .contact-feature__media svg {
+  aspect-ratio: 9 / 8;
+  height: auto;
+}
+
+@media (min-width: 990px) {
+  .booking-form--page .contact-feature__frame {
+    column-gap: clamp(1.25rem, 2.2vw, 2rem);
+  }
+}
 .booking-form__field--full,
 .booking-form__footnote {
   grid-column: 1 / -1;

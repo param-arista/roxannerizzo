@@ -188,6 +188,13 @@
   height: auto;
 }
 
+/* "A conversation with Roxanne" text: 18px on desktop */
+@media (min-width: 990px) {
+  .contact-feature--booking .contact-feature__text {
+    font-size: 1.125rem;
+  }
+}
+
 .contact-feature--booking .contact-feature__app {
   margin-block-start: 1rem;
 }
