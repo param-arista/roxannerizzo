@@ -427,7 +427,7 @@
             "image": "shopify://shop_images/Bronze_Glow-shop.webp",
             "title": "Bronze Glow",
             "button_label": "Shop Now",
-            "link": "shopify://collections/all"
+            "link": "shopify://collections/shop"
           }
         },
         "card_2": {
@@ -436,7 +436,7 @@
             "image": "shopify://shop_images/Mulberry_Street-shop.webp",
             "title": "Mulberry Street",
             "button_label": "Notify Me",
-            "link": ""
+            "link": "shopify://collections/shop"
           }
         }
       },
