@@ -1,0 +1,341 @@
+/* Mist results (sections/mist-results.liquid): swipeable before / after faces */
+
+.mist-results {
+  --mist-accent: var(--color-accent);
+}
+
+.mist-results__carousel {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.mist-results__track {
+  grid-column: 1 / -1;
+  --mist-gap: clamp(1rem, 2.5vw, 2rem);
+  display: flex;
+  gap: var(--mist-gap);
+  padding: 0.25rem 0.25rem 0.75rem;
+  list-style: none;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scroll-padding-inline: 0.25rem;
+  scroll-behavior: smooth;
+  scrollbar-width: none;
+}
+
+.mist-results__track::-webkit-scrollbar {
+  display: none;
+}
+
+/* Faces per view: 3 desktop, 2 tablet (to 1199px, so an iPad Pro gets 2), 1.1 phone */
+.mist-results__item {
+  --per-view: var(--mist-desktop, 3);
+  flex: 0 0 calc((100% - (var(--per-view) - 1) * var(--mist-gap)) / var(--per-view));
+  min-width: 0;
+  scroll-snap-align: start;
+}
+
+@media (max-width: 1199px) {
+  .mist-results__item {
+    --per-view: var(--mist-tablet, 2);
+  }
+}
+
+@media (max-width: 749px) {
+  .mist-results__item {
+    --per-view: var(--mist-mobile, 1.1);
+  }
+}
+
+/* Arrows beside the track on desktop / tablet only (phones swipe) */
+.mist-results__arrow {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: color-mix(in srgb, var(--color-foreground) 70%, transparent);
+  cursor: pointer;
+}
+
+.mist-results__arrow[hidden] {
+  display: none;
+}
+
+.mist-results__arrow .icon {
+  width: 2rem;
+  height: 2rem;
+}
+
+.mist-results__arrow:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+
+.mist-results__arrow--prev {
+  grid-column: 1;
+  grid-row: 1;
+}
+
+.mist-results__arrow--next {
+  grid-column: 3;
+  grid-row: 1;
+}
+
+@media (min-width: 750px) {
+  .mist-results__carousel--arrows .mist-results__track {
+    grid-column: 2;
+    grid-row: 1;
+  }
+}
+
+@media (max-width: 749px) {
+  .mist-results__arrow {
+    display: none;
+  }
+}
+
+.mist-results__dots {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.25rem;
+  margin-block-start: 0.75rem;
+  color: color-mix(in srgb, var(--color-foreground) 70%, transparent);
+}
+
+.mist-results__dots[hidden] {
+  display: none;
+}
+
+.mist-results__cta {
+  display: flex;
+  justify-content: center;
+  margin-block-start: clamp(1.5rem, 3vw, 2.5rem);
+}
+
+/* ---------- Card ---------- */
+/* Positioned, so the hidden legend stays inside the scroll track (it would
+   otherwise widen the page by the off-screen cards) */
+.mist-card {
+  position: relative;
+  display: grid;
+  gap: 0.875rem;
+}
+
+.mist-card__compare {
+  --pos: 50%;
+  position: relative;
+  display: block;
+  aspect-ratio: var(--mist-ratio, 0.8);
+  overflow: hidden;
+  border-radius: 6px;
+  background-color: var(--color-card);
+  cursor: ew-resize;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.mist-card__media {
+  position: absolute;
+  inset: 0;
+}
+
+.mist-card__media img,
+.mist-card__media svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+}
+
+.mist-card__placeholder {
+  background-color: color-mix(in srgb, var(--color-foreground) 6%, var(--color-background));
+}
+
+/* Placeholder "after" a shade warmer, so the divider reads before photos exist */
+.mist-card__placeholder--after {
+  background-color: color-mix(in srgb, var(--mist-accent) 22%, var(--color-background));
+}
+
+/* The "after" photo shows to the right of the divider */
+.mist-card__media--after {
+  clip-path: inset(0 0 0 var(--pos));
+}
+
+/* Only the chosen stage's photo is shown (radio buttons below, no JS needed) */
+.mist-card__stage-image {
+  position: absolute;
+  inset: 0;
+  display: none;
+}
+
+.mist-card:has(.mist-card__stage-input[value='1']:checked) .mist-card__stage-image[data-stage='1'],
+.mist-card:has(.mist-card__stage-input[value='2']:checked) .mist-card__stage-image[data-stage='2'],
+.mist-card:has(.mist-card__stage-input[value='3']:checked) .mist-card__stage-image[data-stage='3'] {
+  display: block;
+}
+
+.mist-card__tag {
+  position: absolute;
+  top: 0.75rem;
+  padding: 0.3rem 0.6rem;
+  border-radius: 999px;
+  background-color: rgb(255 255 255 / 0.88);
+  color: #1f2328;
+  font-size: 0.75rem;
+  letter-spacing: 0.12em;
+  line-height: 1.2;
+  text-transform: uppercase;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.mist-card__tag--before {
+  left: 0.75rem;
+}
+
+.mist-card__tag--after {
+  right: 0.75rem;
+}
+
+.mist-card__divider {
+  position: absolute;
+  inset-block: 0;
+  left: var(--pos);
+  width: 2px;
+  margin-left: -1px;
+  background-color: #fff;
+  box-shadow: 0 0 6px rgb(0 0 0 / 0.25);
+  pointer-events: none;
+}
+
+.mist-card__handle {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  background-color: var(--mist-accent);
+  color: #fff;
+  box-shadow: 0 2px 8px rgb(0 0 0 / 0.25);
+  transform: translate(-50%, -50%);
+  pointer-events: auto;
+  touch-action: none;
+  cursor: ew-resize;
+}
+
+.mist-card__handle .icon {
+  width: 0.9rem;
+  height: 0.9rem;
+  stroke-width: 2;
+}
+
+/* Keyboard focus on the (hidden) slider shows on the handle */
+.mist-card__compare:has(.mist-card__range:focus-visible) .mist-card__handle {
+  outline: 2px solid var(--color-foreground);
+  outline-offset: 3px;
+}
+
+/* ---------- Stage buttons ---------- */
+.mist-card__stages {
+  display: flex;
+  justify-content: center;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.mist-card__stage {
+  position: relative;
+  flex: 1 1 0;
+  max-width: 8rem;
+}
+
+.mist-card__stage-input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.mist-card__stage span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.75rem;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--mist-accent);
+  border-radius: 999px;
+  color: var(--color-foreground);
+  font-size: 0.8125rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.mist-card__stage-input:checked + span {
+  background-color: var(--mist-accent);
+  color: var(--color-accent-text, #fff);
+}
+
+.mist-card__stage-input:focus-visible + span {
+  outline: 2px solid var(--color-foreground);
+  outline-offset: 2px;
+}
+
+@media (hover: hover) {
+  .mist-card__stage-input:not(:checked):hover + span {
+    background-color: color-mix(in srgb, var(--mist-accent) 12%, transparent);
+  }
+}
+
+.mist-card__caption {
+  display: grid;
+  gap: 0.2rem;
+  text-align: center;
+}
+
+.mist-card__name {
+  font-size: 1.125rem;
+  color: var(--color-foreground);
+}
+
+.mist-card__note {
+  font-size: 0.875rem;
+  color: var(--color-muted);
+}
+
+@media (max-width: 749px) {
+  .mist-card__stage span {
+    padding-inline: 0.5rem;
+    font-size: 0.75rem;
+    letter-spacing: 0.04em;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mist-results__track {
+    scroll-behavior: auto;
+  }
+
+  .mist-card__stage span {
+    transition: none;
+  }
+}

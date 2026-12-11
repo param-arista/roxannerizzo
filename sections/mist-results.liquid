@@ -1,0 +1,458 @@
+{% comment %}
+  "One mist, two mists, three": a swipeable row of faces (one block per
+  person). Each card is a before / after comparison — the bare-skin photo on
+  the left of the divider, the chosen number of mists on the right. Drag the
+  divider (or tap the photo, or use the arrow keys on the slider) to compare;
+  the 1 / 2 / 3 mist buttons swap the "after" photo.
+
+  Works without JavaScript: the mist buttons are radio inputs (CSS :has), the
+  cards swipe as a scroll-snap track and the divider sits in the middle.
+  assets/mist-results.js adds the dragging; assets/carousel.js the arrows,
+  dots and mouse drag.
+
+  Photos: shoot each person four times in the same light and framing (bare
+  skin, 1, 2, 3 mists) and upload the same crop, so only the bronze changes.
+{% endcomment %}
+
+{{ 'section-mist-results.css' | asset_url | stylesheet_tag }}
+<script src="{{ 'carousel.js' | asset_url }}" defer></script>
+<script src="{{ 'mist-results.js' | asset_url }}" defer></script>
+
+{%- liquid
+  assign st = section.settings
+  assign heading_id = 'MistResultsHeading-' | append: section.id
+  assign track_label = st.heading
+  if track_label == blank
+    assign track_label = 'sections.mist_results.label' | t
+  endif
+  assign scope = '#shopify-section-' | append: section.id
+  assign stage_labels = st.label_1 | append: '|' | append: st.label_2 | append: '|' | append: st.label_3 | split: '|'
+-%}
+
+{% style %}
+  {{ scope }} .mist-results {
+    {%- if st.background_color != blank %} background-color: {{ st.background_color }};{% endif %}
+    --mist-desktop: {{ st.cards_desktop }};
+    --mist-tablet: {{ st.cards_tablet }};
+    --mist-mobile: {{ st.cards_mobile }};
+    --mist-ratio: {{ st.image_ratio }};
+    {%- if st.accent_color != blank %} --mist-accent: {{ st.accent_color }};{% endif %}
+  }
+  {%- if st.heading_color != blank %}
+  {{ scope }} .section-heading__title { color: {{ st.heading_color }}; opacity: 1; }
+  {%- endif %}
+{% endstyle %}
+
+<section
+  class="section mist-results{% if st.alt_background %} section--alt{% endif %}"
+  {% if st.heading != blank %}
+    aria-labelledby="{{ heading_id }}"
+  {% endif %}
+>
+  <div class="page-width">
+    {%- render 'section-heading', eyebrow: st.eyebrow, heading: st.heading, text: st.text, id: heading_id -%}
+
+    <scroll-carousel class="mist-results__carousel{% if st.show_arrows %} mist-results__carousel--arrows{% endif %}{% if st.show_dots %} mist-results__carousel--dots{% endif %}">
+      {%- if st.show_arrows -%}
+        <button type="button" class="mist-results__arrow mist-results__arrow--prev" data-carousel-prev hidden>
+          {%- render 'icon', name: 'chevron-left' -%}
+          <span class="visually-hidden">{{ 'sections.mist_results.previous' | t }}</span>
+        </button>
+      {%- endif %}
+
+      <ul class="mist-results__track" role="list" data-carousel-track tabindex="0" aria-label="{{ track_label | escape }}">
+        {%- for block in section.blocks -%}
+          {%- liquid
+            assign b = block.settings
+            assign person = b.name | default: b.caption
+            if person == blank
+              assign person = 'sections.mist_results.person' | t: number: forloop.index
+            endif
+            assign default_stage = st.default_stage | plus: 0
+            assign group = 'mist-' | append: block.id
+          -%}
+          <li class="mist-results__item" {{ block.shopify_attributes }}>
+            <figure class="mist-card">
+              <mist-compare class="mist-card__compare" style="--pos: 50%;">
+                <div class="mist-card__media mist-card__media--before">
+                  {%- if b.image_before != blank -%}
+                    {{
+                      b.image_before
+                      | image_url: width: 1200
+                      | image_tag:
+                        widths: '360, 480, 600, 800, 1000, 1200',
+                        sizes: '(max-width: 749px) 85vw, (max-width: 1199px) 45vw, 400px',
+                        loading: 'lazy',
+                        alt: b.image_before.alt
+                    }}
+                  {%- else -%}
+                    {{ 'image' | placeholder_svg_tag: 'mist-card__placeholder' }}
+                  {%- endif -%}
+                  <span class="mist-card__tag mist-card__tag--before" aria-hidden="true">{{ st.label_before | escape }}</span>
+                </div>
+
+                <div class="mist-card__media mist-card__media--after">
+                  {%- for i in (1..3) -%}
+                    {%- liquid
+                      case i
+                        when 1
+                          assign img = b.image_1
+                        when 2
+                          assign img = b.image_2
+                        else
+                          assign img = b.image_3
+                      endcase
+                      assign label_index = i | minus: 1
+                    -%}
+                    <div class="mist-card__stage-image" data-stage="{{ i }}">
+                      {%- if img != blank -%}
+                        {{
+                          img
+                          | image_url: width: 1200
+                          | image_tag:
+                            widths: '360, 480, 600, 800, 1000, 1200',
+                            sizes: '(max-width: 749px) 85vw, (max-width: 1199px) 45vw, 400px',
+                            loading: 'lazy',
+                            alt: img.alt
+                        }}
+                      {%- else -%}
+                        {{ 'image' | placeholder_svg_tag: 'mist-card__placeholder mist-card__placeholder--after' }}
+                      {%- endif -%}
+                      <span class="mist-card__tag mist-card__tag--after" aria-hidden="true">{{ stage_labels[label_index] | escape }}</span>
+                    </div>
+                  {%- endfor -%}
+                </div>
+
+                <div class="mist-card__divider" aria-hidden="true">
+                  <span class="mist-card__handle" data-mist-handle>
+                    {%- render 'icon', name: 'chevron-left' -%}
+                    {%- render 'icon', name: 'chevron-right' -%}
+                  </span>
+                </div>
+
+                <label class="visually-hidden" for="MistRange-{{ block.id }}">
+                  {{- 'sections.mist_results.compare' | t: name: person -}}
+                </label>
+                <input
+                  type="range"
+                  class="mist-card__range visually-hidden"
+                  id="MistRange-{{ block.id }}"
+                  min="0"
+                  max="100"
+                  value="50"
+                  data-mist-range
+                >
+              </mist-compare>
+
+              <fieldset class="mist-card__stages">
+                <legend class="visually-hidden">{{ 'sections.mist_results.stages' | t: name: person }}</legend>
+                {%- for label in stage_labels -%}
+                  <label class="mist-card__stage">
+                    <input
+                      type="radio"
+                      name="{{ group }}"
+                      value="{{ forloop.index }}"
+                      class="mist-card__stage-input"
+                      {% if forloop.index == default_stage %}
+                        checked
+                      {% endif %}
+                    >
+                    <span>{{ label | escape }}</span>
+                  </label>
+                {%- endfor -%}
+              </fieldset>
+
+              {%- if b.name != blank or b.caption != blank -%}
+                <figcaption class="mist-card__caption">
+                  {%- if b.name != blank -%}
+                    <span class="mist-card__name">{{ b.name | escape }}</span>
+                  {%- endif -%}
+                  {%- if b.caption != blank -%}
+                    <span class="mist-card__note">{{ b.caption | escape }}</span>
+                  {%- endif -%}
+                </figcaption>
+              {%- endif -%}
+            </figure>
+          </li>
+        {%- endfor -%}
+      </ul>
+
+      {%- if st.show_arrows -%}
+        <button type="button" class="mist-results__arrow mist-results__arrow--next" data-carousel-next hidden>
+          {%- render 'icon', name: 'chevron-right' -%}
+          <span class="visually-hidden">{{ 'sections.mist_results.next' | t }}</span>
+        </button>
+      {%- endif -%}
+
+      {%- if st.show_dots -%}
+        <div class="mist-results__dots carousel-dots" data-carousel-dots data-label="{{ 'sections.mist_results.go_to' | t: number: '[n]' | escape }}" hidden></div>
+      {%- endif %}
+    </scroll-carousel>
+
+    {%- if st.button_label != blank and st.button_link != blank -%}
+      <div class="mist-results__cta">
+        <a class="button" href="{{ st.button_link }}">{{ st.button_label | escape }}</a>
+      </div>
+    {%- endif -%}
+  </div>
+</section>
+
+{%- render 'section-spacing', section: section -%}
+
+{% schema %}
+{
+  "name": "Mist results",
+  "tag": "div",
+  "class": "mist-results-section",
+  "max_blocks": 8,
+  "settings": [
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "Eyebrow",
+      "default": "Build your glow"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "One mist, two mists, three"
+    },
+    {
+      "type": "richtext",
+      "id": "text",
+      "label": "Text",
+      "default": "<p>Drag the line to compare bare skin with each layer. Swipe for more faces.</p>"
+    },
+    {
+      "type": "header",
+      "content": "Labels"
+    },
+    {
+      "type": "text",
+      "id": "label_before",
+      "label": "Before photo label",
+      "default": "Before"
+    },
+    {
+      "type": "text",
+      "id": "label_1",
+      "label": "Stage 1 label",
+      "default": "1 mist"
+    },
+    {
+      "type": "text",
+      "id": "label_2",
+      "label": "Stage 2 label",
+      "default": "2 mists"
+    },
+    {
+      "type": "text",
+      "id": "label_3",
+      "label": "Stage 3 label",
+      "default": "3 mists"
+    },
+    {
+      "type": "select",
+      "id": "default_stage",
+      "label": "Stage shown first",
+      "options": [
+        { "value": "1", "label": "1 mist" },
+        { "value": "2", "label": "2 mists" },
+        { "value": "3", "label": "3 mists" }
+      ],
+      "default": "1"
+    },
+    {
+      "type": "header",
+      "content": "Layout"
+    },
+    {
+      "type": "select",
+      "id": "image_ratio",
+      "label": "Photo shape",
+      "options": [
+        { "value": "1", "label": "Square" },
+        { "value": "0.8", "label": "Portrait (4:5)" },
+        { "value": "0.6667", "label": "Tall (2:3)" }
+      ],
+      "default": "0.8"
+    },
+    {
+      "type": "range",
+      "id": "cards_desktop",
+      "min": 1,
+      "max": 4,
+      "step": 1,
+      "label": "Faces per view on desktop",
+      "default": 3
+    },
+    {
+      "type": "range",
+      "id": "cards_tablet",
+      "min": 1,
+      "max": 3,
+      "step": 0.5,
+      "label": "Faces per view on tablet",
+      "default": 2
+    },
+    {
+      "type": "range",
+      "id": "cards_mobile",
+      "min": 1,
+      "max": 2,
+      "step": 0.1,
+      "label": "Faces per view on phone",
+      "info": "1.1 lets the next face peek in, so visitors know they can swipe.",
+      "default": 1.1
+    },
+    {
+      "type": "checkbox",
+      "id": "show_arrows",
+      "label": "Show arrows (desktop)",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_dots",
+      "label": "Show dots",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "button_label",
+      "label": "Button label"
+    },
+    {
+      "type": "url",
+      "id": "button_link",
+      "label": "Button link"
+    },
+    {
+      "type": "header",
+      "content": "Colors"
+    },
+    {
+      "type": "checkbox",
+      "id": "alt_background",
+      "label": "Light grey background",
+      "default": false
+    },
+    {
+      "type": "color",
+      "id": "background_color",
+      "label": "Background color",
+      "info": "Overrides \"Light grey background\". Leave empty for the default."
+    },
+    {
+      "type": "color",
+      "id": "heading_color",
+      "label": "Heading color"
+    },
+    {
+      "type": "color",
+      "id": "accent_color",
+      "label": "Divider and selected button color",
+      "info": "Leave empty for the theme accent."
+    },
+    {
+      "type": "header",
+      "content": "Section spacing"
+    },
+    {
+      "type": "range",
+      "id": "padding_top_desktop",
+      "min": 0,
+      "max": 200,
+      "step": 4,
+      "unit": "px",
+      "label": "Desktop padding top",
+      "default": 88
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom_desktop",
+      "min": 0,
+      "max": 200,
+      "step": 4,
+      "unit": "px",
+      "label": "Desktop padding bottom",
+      "default": 88
+    },
+    {
+      "type": "range",
+      "id": "padding_top_mobile",
+      "min": 0,
+      "max": 120,
+      "step": 4,
+      "unit": "px",
+      "label": "Mobile padding top",
+      "default": 56
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom_mobile",
+      "min": 0,
+      "max": 120,
+      "step": 4,
+      "unit": "px",
+      "label": "Mobile padding bottom",
+      "default": 56
+    }
+  ],
+  "blocks": [
+    {
+      "type": "face",
+      "name": "Face",
+      "settings": [
+        {
+          "type": "text",
+          "id": "name",
+          "label": "Name",
+          "info": "Optional. Shown under the photo."
+        },
+        {
+          "type": "text",
+          "id": "caption",
+          "label": "Caption",
+          "info": "Optional, e.g. the skin tone."
+        },
+        {
+          "type": "paragraph",
+          "content": "Use the same crop, light and pose for all four photos so only the bronze changes. Set each photo's alt text in Files."
+        },
+        {
+          "type": "image_picker",
+          "id": "image_before",
+          "label": "Before (bare skin)"
+        },
+        {
+          "type": "image_picker",
+          "id": "image_1",
+          "label": "After 1 mist"
+        },
+        {
+          "type": "image_picker",
+          "id": "image_2",
+          "label": "After 2 mists"
+        },
+        {
+          "type": "image_picker",
+          "id": "image_3",
+          "label": "After 3 mists"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Mist results",
+      "blocks": [
+        { "type": "face", "settings": { "caption": "Fair skin" } },
+        { "type": "face", "settings": { "caption": "Medium skin" } },
+        { "type": "face", "settings": { "caption": "Deep skin" } }
+      ]
+    }
+  ]
+}
+{% endschema %}

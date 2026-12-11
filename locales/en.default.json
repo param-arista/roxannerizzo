@@ -278,6 +278,15 @@
       "subscribed": "Thanks for subscribing!",
       "email_us": "Email"
     },
+    "mist_results": {
+      "label": "Before and after mist results",
+      "previous": "Previous face",
+      "next": "Next face",
+      "go_to": "Go to face {{ number }}",
+      "person": "Face {{ number }}",
+      "compare": "Before and after divider, {{ name }}",
+      "stages": "Number of mists, {{ name }}"
+    },
     "reviews": {
       "label": "Reviews",
       "previous": "Previous reviews",
