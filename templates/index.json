@@ -151,6 +151,63 @@
         "padding_bottom_mobile": 40
       }
     },
+    "mist_results": {
+      "type": "mist-results",
+      "blocks": {
+        "face_1": {
+          "type": "face",
+          "settings": {
+            "name": "",
+            "caption": "Fair skin"
+          }
+        },
+        "face_2": {
+          "type": "face",
+          "settings": {
+            "name": "",
+            "caption": "Medium skin"
+          }
+        },
+        "face_3": {
+          "type": "face",
+          "settings": {
+            "name": "",
+            "caption": "Deep skin"
+          }
+        }
+      },
+      "block_order": [
+        "face_1",
+        "face_2",
+        "face_3"
+      ],
+      "settings": {
+        "eyebrow": "Build your glow",
+        "heading": "One mist, two mists, three",
+        "text": "<p>Drag the line to compare bare skin with each layer. Swipe for more faces.</p>",
+        "label_before": "Before",
+        "label_1": "1 mist",
+        "label_2": "2 mists",
+        "label_3": "3 mists",
+        "default_stage": "1",
+        "image_ratio": "0.8",
+        "cards_desktop": 3,
+        "cards_tablet": 2,
+        "cards_mobile": 1.1,
+        "show_arrows": true,
+        "show_dots": true,
+        "button_label": "Shop Bronze Glow",
+        "button_link": "shopify://collections/all",
+        "alt_background": false,
+        "background_color": "",
+        "heading_color": "",
+        "accent_color": "",
+        "padding_top_desktop": 88,
+        "padding_bottom_desktop": 88,
+        "padding_top_mobile": 56,
+        "padding_bottom_mobile": 56
+      }
+    },
     "our_story": {
       "type": "image-with-text",
       "blocks": {
@@ -655,7 +712,7 @@
           "type": "post",
           "settings": {
             "caption": "",
-            "link": "https://www.instagram.com/reel/DI1KoafRUnr/?vrfl=MWcxOWx1a25peXJjYQ==",
+            "link": "https://www.instagram.com/share/FNZNUk-ry",
             "popup_text": "<p>Introducing RAFAELACITY for <a href=\"https://www.instagram.com/explore/tags/bronze/\">#Bronze</a> <a href=\"https://www.instagram.com/explore/tags/glow/\">#Glow</a> ⭐️ Yes this is happening 🩷⭐️ 😂 She knows her stuff trust me! <a href=\"https://www.instagram.com/explore/tags/roxannerizzonewyork/\">#roxannerizzonewyork</a></p>",
             "posted_ago": "83w",
             "is_video": false
@@ -734,60 +791,6 @@
         "instafeed_app_block_3jXYrz"
       ],
       "settings": {}
-    },
-    "mist_results": {
-      "type": "mist-results",
-      "blocks": {
-        "face_1": {
-          "type": "face",
-          "settings": {
-            "caption": "Fair skin"
-          }
-        },
-        "face_2": {
-          "type": "face",
-          "settings": {
-            "caption": "Medium skin"
-          }
-        },
-        "face_3": {
-          "type": "face",
-          "settings": {
-            "caption": "Deep skin"
-          }
-        }
-      },
-      "block_order": [
-        "face_1",
-        "face_2",
-        "face_3"
-      ],
-      "settings": {
-        "eyebrow": "Build your glow",
-        "heading": "One mist, two mists, three",
-        "text": "<p>Drag the line to compare bare skin with each layer. Swipe for more faces.</p>",
-        "label_before": "Before",
-        "label_1": "1 mist",
-        "label_2": "2 mists",
-        "label_3": "3 mists",
-        "default_stage": "1",
-        "image_ratio": "0.8",
-        "cards_desktop": 3,
-        "cards_tablet": 2,
-        "cards_mobile": 1.1,
-        "show_arrows": true,
-        "show_dots": true,
-        "button_label": "Shop Bronze Glow",
-        "button_link": "shopify://collections/all",
-        "alt_background": false,
-        "background_color": "",
-        "heading_color": "",
-        "accent_color": "",
-        "padding_top_desktop": 88,
-        "padding_bottom_desktop": 88,
-        "padding_top_mobile": 56,
-        "padding_bottom_mobile": 56
-      }
     }
   },
   "order": [
