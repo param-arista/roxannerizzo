@@ -323,7 +323,8 @@ html.social-modal-open {
 .social-modal__details {
   --ig-line: rgb(0 0 0 / 0.1);
   --ig-muted: #737373;
-  --ig-blue: #0095f6;
+  /* Instagram blue, one step darker so it reads at 4.5:1 on white (WCAG 1.4.3) */
+  --ig-blue: #0074cc;
   display: flex;
   flex-direction: column;
   min-height: 0;

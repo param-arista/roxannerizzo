@@ -13,7 +13,8 @@
     {% if st.background_color != blank %}background-color: {{ st.background_color }};{% endif %}
   }
   {%- if st.eyebrow_color != blank %}
-    #shopify-section-{{ section.id }} .section-heading .eyebrow { color: {{ st.eyebrow_color }}; }
+    {%- assign eyebrow_bg = st.background_color | default: settings.background_color | append: ',' | append: settings.section_alt_color -%}
+    #shopify-section-{{ section.id }} .section-heading .eyebrow { color: {% render 'readable-color', color: st.eyebrow_color, on: eyebrow_bg %}; }
   {%- endif %}
   {%- if st.heading_color != blank %}
     #shopify-section-{{ section.id }} .section-heading__title { color: {{ st.heading_color }}; }

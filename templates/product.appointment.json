@@ -145,6 +145,7 @@
         "dropdown_KHraYz"
       ],
       "settings": {
+        "heading_is_page_title": true,
         "image": "shopify://shop_images/hero.avif",
         "side_label": "The personal beauty experience",
         "eyebrow": "Book an appointment",

@@ -380,14 +380,12 @@
           </p>
         </div>
       </div>
-      {%- assign sticky_label = 'products.sticky_label' | t: title: product.title -%}
       <button
         type="submit"
         form="{{ form_id }}"
         class="button sticky-buy__button"
         id="StickyAdd-{{ section.id }}"
         data-swap
-        aria-label="{{ sticky_label | escape }}"
         {% unless can_buy %}
           disabled
         {% endunless %}
@@ -399,6 +397,8 @@
         {%- else -%}
           {{ 'products.sold_out' | t }}
         {%- endif -%}
+        {%- comment -%} Screen readers hear which product; the visible words stay first (WCAG 2.5.3) {%- endcomment -%}
+        <span class="visually-hidden">: {{ product.title | escape }}</span>
       </button>
     </sticky-buy-bar>
   {%- endif -%}

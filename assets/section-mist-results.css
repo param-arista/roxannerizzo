@@ -60,7 +60,7 @@
   padding: 0;
   border: 0;
   background: none;
-  color: color-mix(in srgb, var(--color-foreground) 70%, transparent);
+  color: color-mix(in srgb, var(--color-foreground) 75%, transparent);
   cursor: pointer;
 }
 
@@ -108,7 +108,7 @@
   justify-content: center;
   gap: 0.25rem;
   margin-block-start: 0.75rem;
-  color: color-mix(in srgb, var(--color-foreground) 70%, transparent);
+  color: color-mix(in srgb, var(--color-foreground) 75%, transparent);
 }
 
 .mist-results__dots[hidden] {

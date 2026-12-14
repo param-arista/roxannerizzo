@@ -65,6 +65,7 @@
 
       <div class="contact-feature__media">
         {%- if s.image != blank -%}
+          {%- assign img_alt = s.image.alt | default: '' -%}
           {{
             s.image
             | image_url: width: 1200
@@ -72,7 +73,7 @@
               widths: '480, 720, 960, 1200',
               sizes: '(min-width: 990px) 36vw, 100vw',
               loading: 'lazy',
-              alt: s.image.alt
+              alt: img_alt
           }}
         {%- else -%}
           {{ 'lifestyle-1' | placeholder_svg_tag }}
@@ -84,7 +85,15 @@
           <p class="eyebrow">{{ s.eyebrow | escape }}</p>
         {%- endif -%}
         {%- if s.heading != blank -%}
-          <h2 class="contact-feature__heading" id="{{ heading_id }}">{{ s.heading | escape }}</h2>
+          {%- liquid
+            # The page's main heading (h1) when the section stands in for the page title,
+            # e.g. the Appointment product template with its product section switched off
+            assign heading_tag = 'h2'
+            if s.heading_is_page_title
+              assign heading_tag = 'h1'
+            endif
+          -%}
+          <{{ heading_tag }} class="contact-feature__heading" id="{{ heading_id }}">{{ s.heading | escape }}</{{ heading_tag }}>
         {%- endif -%}
         {%- if s.text != blank -%}
           <div class="contact-feature__text">{{ s.text }}</div>
@@ -388,6 +397,13 @@
       "id": "heading",
       "label": "Heading",
       "default": "Your time with Roxanne"
+    },
+    {
+      "type": "checkbox",
+      "id": "heading_is_page_title",
+      "label": "Heading is the page title",
+      "info": "Turn on when this section is the top of the page (no product or page title above it), so screen readers find the page's main heading.",
+      "default": false
     },
     {
       "type": "richtext",

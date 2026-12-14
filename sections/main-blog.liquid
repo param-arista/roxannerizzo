@@ -43,9 +43,9 @@
           {%- for article in blog.articles -%}
             <li class="blog-grid__item">
               {%- if forloop.first and section.settings.feature_first and paginate.current_page == 1 -%}
-                {%- render 'article-card', article: article, sizes: '(min-width: 990px) 66vw, 100vw' -%}
+                {%- render 'article-card', article: article, heading_tag: 'h2', sizes: '(min-width: 990px) 66vw, 100vw' -%}
               {%- else -%}
-                {%- render 'article-card', article: article, show_excerpt: section.settings.show_excerpt -%}
+                {%- render 'article-card', article: article, heading_tag: 'h2', show_excerpt: section.settings.show_excerpt -%}
               {%- endif -%}
             </li>
           {%- endfor -%}

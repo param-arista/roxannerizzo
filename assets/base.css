@@ -74,7 +74,7 @@
 }
 
 .field__input::placeholder {
-  color: color-mix(in srgb, var(--color-foreground) 45%, transparent);
+  color: color-mix(in srgb, var(--color-foreground) 75%, transparent);
   text-transform: uppercase;
   letter-spacing: 0.02em;
 }

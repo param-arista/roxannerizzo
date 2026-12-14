@@ -146,7 +146,8 @@
 }
 
 .article-card__link:focus-visible {
-  outline: none;
+  outline: none !important;
+  box-shadow: none;
 }
 
 .article-card:has(.article-card__link:focus-visible) {

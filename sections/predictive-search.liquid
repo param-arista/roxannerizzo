@@ -23,8 +23,8 @@
             <h3 class="predictive__label eyebrow" id="PredictiveQueries">{{ 'search.suggestions' | t }}</h3>
             <ul class="predictive__links" role="listbox" aria-labelledby="PredictiveQueries">
               {%- for query in resources.queries -%}
-                <li role="option" id="PredictiveOption-query-{{ forloop.index }}" aria-selected="false">
-                  <a href="{{ query.url }}" tabindex="-1">{{ query.styled_text }}</a>
+                <li role="presentation">
+                  <a role="option" id="PredictiveOption-query-{{ forloop.index }}" aria-selected="false" href="{{ query.url }}" tabindex="-1">{{ query.styled_text }}</a>
                 </li>
               {%- endfor -%}
             </ul>
@@ -33,8 +33,8 @@
             <h3 class="predictive__label eyebrow" id="PredictiveCollections">{{ 'search.collections' | t }}</h3>
             <ul class="predictive__links" role="listbox" aria-labelledby="PredictiveCollections">
               {%- for collection in resources.collections -%}
-                <li role="option" id="PredictiveOption-collection-{{ forloop.index }}" aria-selected="false">
-                  <a href="{{ collection.url }}" tabindex="-1">{{ collection.title | escape }}</a>
+                <li role="presentation">
+                  <a role="option" id="PredictiveOption-collection-{{ forloop.index }}" aria-selected="false" href="{{ collection.url }}" tabindex="-1">{{ collection.title | escape }}</a>
                 </li>
               {%- endfor -%}
             </ul>
@@ -47,8 +47,8 @@
           <h3 class="predictive__label eyebrow" id="PredictiveProducts">{{ 'search.products' | t }}</h3>
           <ul class="predictive__products" role="listbox" aria-labelledby="PredictiveProducts">
             {%- for product in resources.products -%}
-              <li role="option" id="PredictiveOption-product-{{ forloop.index }}" aria-selected="false">
-                <a class="predictive__product" href="{{ product.url }}" tabindex="-1">
+              <li role="presentation">
+                <a role="option" id="PredictiveOption-product-{{ forloop.index }}" aria-selected="false" class="predictive__product" href="{{ product.url }}" tabindex="-1">
                   <span class="predictive__thumb">
                     {%- if product.featured_media -%}
                       {{ product.featured_media | image_url: width: 800 | image_tag: widths: '240, 360, 480, 600, 800', sizes: '(min-width: 990px) 20vw, (min-width: 750px) 25vw, 50vw', alt: '', loading: 'lazy' }}
@@ -73,10 +73,10 @@
           <h3 class="predictive__label eyebrow" id="PredictivePages">{{ 'search.pages' | t }}</h3>
           <ul class="predictive__links" role="listbox" aria-labelledby="PredictivePages">
             {%- for page in resources.pages -%}
-              <li role="option" id="PredictiveOption-page-{{ forloop.index }}" aria-selected="false"><a href="{{ page.url }}" tabindex="-1">{{ page.title | escape }}</a></li>
+              <li role="presentation"><a role="option" id="PredictiveOption-page-{{ forloop.index }}" aria-selected="false" href="{{ page.url }}" tabindex="-1">{{ page.title | escape }}</a></li>
             {%- endfor -%}
             {%- for article in resources.articles -%}
-              <li role="option" id="PredictiveOption-article-{{ forloop.index }}" aria-selected="false"><a href="{{ article.url }}" tabindex="-1">{{ article.title | escape }}</a></li>
+              <li role="presentation"><a role="option" id="PredictiveOption-article-{{ forloop.index }}" aria-selected="false" href="{{ article.url }}" tabindex="-1">{{ article.title | escape }}</a></li>
             {%- endfor -%}
           </ul>
         {%- endif -%}

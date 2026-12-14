@@ -92,7 +92,7 @@
   padding: 0;
   border: 0;
   background: none;
-  color: color-mix(in srgb, var(--color-foreground) 70%, transparent);
+  color: color-mix(in srgb, var(--color-foreground) 75%, transparent);
   cursor: pointer;
 }
 
@@ -125,7 +125,7 @@
   justify-content: center;
   gap: 0.25rem;
   margin-block-start: 1rem;
-  color: color-mix(in srgb, var(--color-foreground) 70%, transparent);
+  color: color-mix(in srgb, var(--color-foreground) 75%, transparent);
 }
 
 .logo-list__dots[hidden] {

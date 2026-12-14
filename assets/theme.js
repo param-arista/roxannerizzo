@@ -756,7 +756,8 @@
             this.input.setAttribute('aria-activedescendant', options[next].id);
             options[next].scrollIntoView({ block: 'nearest' });
           } else if (event.key === 'Enter' && current > -1) {
-            const link = options[current].querySelector('a');
+            const option = options[current];
+            const link = option.matches('a') ? option : option.querySelector('a');
             if (link) {
               event.preventDefault();
               window.location.href = link.href;

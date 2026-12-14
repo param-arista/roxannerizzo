@@ -113,13 +113,25 @@ a {
   color: inherit;
 }
 
-/* No focus outline anywhere on the site (store owner's choice). This also
-   removes the keyboard focus ring, so Tab users can't see where they are. */
-*:focus,
-*:focus-visible,
+/* No focus outline on mouse / touch focus (store owner's choice). Keyboard
+   users still get a visible ring (ADA / WCAG 2.4.7): browsers only match
+   :focus-visible for keyboard focus and for text fields. */
+*:focus:not(:focus-visible) {
+  outline: none !important;
+}
+
+:focus-visible,
 .facet__checkbox:focus-visible + label::before,
 .option__input:focus-visible + .option__label {
+  outline: 2px solid var(--color-foreground) !important;
+  outline-offset: 2px;
+  box-shadow: 0 0 0 4px var(--color-background);
+}
+
+main:focus-visible,
+[tabindex='-1']:focus-visible {
   outline: none !important;
+  box-shadow: none;
 }
 
 .visually-hidden {

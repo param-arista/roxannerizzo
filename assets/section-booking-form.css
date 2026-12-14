@@ -53,7 +53,7 @@
   margin: -0.25rem 0 0;
   font-size: 0.8125rem;
   line-height: 1.4;
-  color: color-mix(in srgb, var(--color-foreground) 70%, transparent);
+  color: color-mix(in srgb, var(--color-foreground) 75%, transparent);
 }
 
 .booking-form__hint:empty {
@@ -63,7 +63,7 @@
 .booking-form__footnote {
   font-size: 0.875rem;
   line-height: 1.5;
-  color: color-mix(in srgb, var(--color-foreground) 70%, transparent);
+  color: color-mix(in srgb, var(--color-foreground) 75%, transparent);
 }
 
 /* Sent: the thank-you message in a green box */
@@ -111,7 +111,7 @@
 }
 
 .booking-cal__button.is-empty span {
-  color: color-mix(in srgb, var(--color-foreground) 65%, transparent);
+  color: color-mix(in srgb, var(--color-foreground) 75%, transparent);
 }
 
 .booking-cal__icon {
@@ -179,7 +179,7 @@
   padding-block: 0.25rem;
   font-size: 0.75rem;
   font-weight: 600;
-  color: color-mix(in srgb, var(--color-foreground) 65%, transparent);
+  color: color-mix(in srgb, var(--color-foreground) 75%, transparent);
 }
 
 .booking-cal__grid td {
@@ -234,7 +234,7 @@
   gap: 0.5rem;
   margin: 0.5rem 0 0;
   font-size: 0.75rem;
-  color: color-mix(in srgb, var(--color-foreground) 70%, transparent);
+  color: color-mix(in srgb, var(--color-foreground) 75%, transparent);
 }
 
 .booking-cal__swatch {

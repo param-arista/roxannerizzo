@@ -33,6 +33,7 @@
 
     {%- if article.image -%}
       <div class="main-article__image">
+        {%- assign img_alt = article.image.alt | default: '' -%}
         {{
           article.image
           | image_url: width: 2400
@@ -41,7 +42,7 @@
             sizes: '(min-width: 1200px) 1200px, 100vw',
             loading: 'eager',
             fetchpriority: 'high',
-            alt: article.image.alt
+            alt: img_alt
         }}
       </div>
     {%- endif -%}

@@ -84,7 +84,8 @@
 }
 
 .collection-card-item__link:focus-visible {
-  outline: none;
+  outline: none !important;
+  box-shadow: none;
 }
 
 .collection-card-item__button {

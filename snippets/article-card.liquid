@@ -5,6 +5,7 @@
   @param {article} article - The article
   @param {string} [sizes] - Image sizes attribute
   @param {boolean} [show_excerpt] - Show the excerpt, default true
+  @param {string} [heading_tag] - h2 when the card sits right under the page's h1 (default h3)
 
   @example
   {% render 'article-card', article: article %}
@@ -19,10 +20,11 @@
 <article class="article-card" aria-labelledby="{{ heading_id }}">
   <div class="article-card__media">
     {%- if article.image -%}
+      {%- assign img_alt = article.image.alt | default: '' -%}
       {{
         article.image
         | image_url: width: 1200
-        | image_tag: widths: '400, 600, 800, 1200', sizes: sizes, loading: 'lazy', alt: article.image.alt
+        | image_tag: widths: '400, 600, 800, 1200', sizes: sizes, loading: 'lazy', alt: img_alt
       }}
     {%- else -%}
       {{ 'lifestyle-2' | placeholder_svg_tag: 'article-card__placeholder' }}
@@ -30,9 +32,9 @@
   </div>
   <div class="article-card__body">
     <p class="eyebrow article-card__date">{{ article.published_at | time_tag: format: 'date' }}</p>
-    <h3 class="article-card__title" id="{{ heading_id }}">
+    <{{ heading_tag | default: 'h3' }} class="article-card__title" id="{{ heading_id }}">
       <a class="article-card__link" href="{{ article.url }}">{{ article.title | escape }}</a>
-    </h3>
+    </{{ heading_tag | default: 'h3' }}>
     {%- if show_excerpt != false and excerpt != blank -%}
       <p class="article-card__excerpt">{{ excerpt }}</p>
     {%- endif -%}

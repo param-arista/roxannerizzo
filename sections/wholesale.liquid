@@ -28,7 +28,8 @@
   {%- comment -%} HERO {%- endcomment -%}
   <section class="rr-ws-hero rr-ws-hero--fit-{{ st.hero_image_fit | default: 'full' }}{% if st.hero_image == blank %} rr-ws-hero--no-image{% endif %}"
     {% if st.hero_background != blank and st.hero_background != 'rgba(0,0,0,0)' %}
-      style="background-color: {{ st.hero_background }};"
+      {%- capture hero_ink_bg -%}{{ st.hero_background }},{{ settings.background_color }}{%- endcapture -%}
+      style="background-color: {{ st.hero_background }}; --rr-brown: {% render 'readable-color', color: settings.accent_color, on: hero_ink_bg %};"
     {% endif %} aria-labelledby="{{ hero_title_id }}">
     <div class="rr-ws-hero__content">
       {%- if st.hero_eyebrow != blank -%}
@@ -57,6 +58,7 @@
 
     {%- if st.hero_image != blank -%}
       <div class="rr-ws-hero__media">
+        {%- assign img_alt = st.hero_image.alt | default: '' -%}
         {{
           st.hero_image
           | image_url: width: 1600
@@ -66,7 +68,7 @@
             sizes: '(min-width: 990px) 50vw, 100vw',
             loading: 'eager',
             fetchpriority: 'high',
-            alt: st.hero_image.alt
+            alt: img_alt
         }}
       </div>
     {%- endif -%}
@@ -229,10 +231,22 @@
       });
     };
 
+    // The app's field labels are a light grey (3.2:1 on white); give them the
+    // page's soft ink so they read at 4.5:1 (ADA / WCAG 1.4.3)
+    const readableLabels = (all) => {
+      const ink = 'color-mix(in srgb, var(--color-foreground) 80%, transparent)';
+      all.forEach((root) => {
+        root.querySelectorAll('label').forEach((label) => {
+          if (label.style.getPropertyValue('color') !== ink) label.style.setProperty('color', ink, 'important');
+        });
+      });
+    };
+
     const paint = (app) => {
       const color = app.dataset.wsSuccessColor;
       const all = roots(app);
       enlarge(app, all);
+      readableLabels(all);
       if (!color) return;
       // Fields showing: not sent yet. Only after the form has been seen
       // and its fields are gone is what is left the success message (not

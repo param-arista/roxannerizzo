@@ -38,7 +38,11 @@
         {%- case block.type -%}
           {%- when 'topic' -%}
             {%- if block.settings.title != blank -%}
-              <h3 class="faq__topic" {{ block.shopify_attributes }}>{{ block.settings.title | escape }}</h3>
+              {%- if section.settings.heading != blank -%}
+                <h3 class="faq__topic" {{ block.shopify_attributes }}>{{ block.settings.title | escape }}</h3>
+              {%- else -%}
+                <h2 class="faq__topic" {{ block.shopify_attributes }}>{{ block.settings.title | escape }}</h2>
+              {%- endif -%}
             {%- endif -%}
 
           {%- when 'question' -%}

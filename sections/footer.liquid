@@ -144,10 +144,11 @@
         {%- when 'image' -%}
           <div class="footer__block footer__block--image" {{ block.shopify_attributes }}>
             {%- if block.settings.image != blank -%}
+              {%- assign img_alt = block.settings.image.alt | default: '' -%}
               {{
                 block.settings.image
                 | image_url: width: 700
-                | image_tag: widths: '350, 500, 700', sizes: '(min-width: 990px) 16vw, 50vw', loading: 'lazy', alt: block.settings.image.alt
+                | image_tag: widths: '350, 500, 700', sizes: '(min-width: 990px) 16vw, 50vw', loading: 'lazy', alt: img_alt
               }}
             {%- else -%}
               {{ 'image' | placeholder_svg_tag }}

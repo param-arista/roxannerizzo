@@ -11,6 +11,7 @@
   @param {boolean} [show_rating] - Show the star rating when the product has one
   @param {string} [button_label] - Full-width button text; blank hides it
   @param {string} [sizes] - The image sizes attribute
+  @param {string} [heading_tag] - h2 when the card sits right under the page's h1 (default h3)
 
   @example
   {% render 'product-card', card_id: block.id, product: block.settings.product, badge: block.settings.badge, show_rating: true %}
@@ -85,13 +86,13 @@
 
   <div class="product-card__body">
     <div class="product-card__row">
-      <h3 class="product-card__title" id="{{ heading_id }}">
+      <{{ heading_tag | default: 'h3' }} class="product-card__title" id="{{ heading_id }}">
         {%- if url -%}
           <a class="product-card__link" href="{{ url }}">{{ title | escape }}</a>
         {%- else -%}
           {{ title | escape }}
         {%- endif -%}
-      </h3>
+      </{{ heading_tag | default: 'h3' }}>
       <p class="product-card__price">
         {%- if product == blank -%}
           {{ 2300 | money_without_trailing_zeros }}

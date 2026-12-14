@@ -258,6 +258,7 @@
         endif
         assign focal_style = '--focal: ' | append: focal | append: ';'
       -%}
+      {%- assign img_alt = image.alt | default: '' -%}
       {{
         image
         | image_url: width: 3000
@@ -267,7 +268,7 @@
           loading: loading,
           fetchpriority: fetch_priority,
           style: focal_style,
-          alt: image.alt
+          alt: img_alt
       }}
     {%- else -%}
       {{ 'lifestyle-1' | placeholder_svg_tag }}
@@ -276,6 +277,7 @@
 
   {%- if mobile_image != blank -%}
     <div class="hero__media hero__media--mobile">
+      {%- assign img_alt = mobile_image.alt | default: '' -%}
       {{
         mobile_image
         | image_url: width: 1500
@@ -283,7 +285,7 @@
           widths: '500, 750, 1000, 1500',
           sizes: '100vw',
           loading: loading,
-          alt: mobile_image.alt
+          alt: img_alt
       }}
     </div>
   {%- endif -%}

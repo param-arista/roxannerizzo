@@ -35,7 +35,8 @@
     --reviews-mobile: {{ st.cards_mobile }};
   }
   {%- if st.eyebrow_color != blank %}
-  {{ scope }} .section-heading .eyebrow { color: {{ st.eyebrow_color }}; }
+  {%- assign eyebrow_bg = st.background_color | default: settings.background_color | append: ',' | append: settings.section_alt_color -%}
+  {{ scope }} .section-heading .eyebrow { color: {% render 'readable-color', color: st.eyebrow_color, on: eyebrow_bg %}; }
   {%- endif %}
   {%- if st.heading_color != blank %}
   {{ scope }} .section-heading__title { color: {{ st.heading_color }}; opacity: 1; }
@@ -75,7 +76,8 @@
   {{ scope }} .review-card__quote { color: {{ st.quote_color }}; }
   {%- endif %}
   {%- if st.arrow_color != blank %}
-  {{ scope }} .reviews__arrow, {{ scope }} .carousel-dot { color: {{ st.arrow_color }}; }
+  {%- assign arrow_bg = st.background_color | default: settings.section_alt_color | append: ',' | append: settings.background_color -%}
+  {{ scope }} .reviews__arrow, {{ scope }} .carousel-dot { color: {% render 'readable-color', color: st.arrow_color, on: arrow_bg %}; }
   {%- endif %}
 {% endstyle %}
 

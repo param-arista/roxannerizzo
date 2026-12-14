@@ -1,0 +1,30 @@
+{% doc %}
+  Prints `color`, darkened in small steps until it reaches a 4.5:1 contrast
+  ratio (WCAG 2.1 AA, normal text) against every background in `on`. A
+  colour that already passes is printed unchanged.
+
+  @param {string} color - colour chosen in the theme editor
+  @param {string} on - backgrounds it sits on, separated by commas
+
+  @example
+  {% render 'readable-color', color: settings.accent_color, on: '#ffffff,#f4f4f4' %}
+{% enddoc %}
+{%- liquid
+  assign result = color | color_to_hex
+  assign backgrounds = on | split: ','
+  for step in (1..40)
+    assign passes = true
+    for bg in backgrounds
+      assign ratio = result | color_contrast: bg
+      if ratio < 4.5
+        assign passes = false
+        break
+      endif
+    endfor
+    if passes
+      break
+    endif
+    assign result = result | color_darken: 2
+  endfor
+  echo result
+-%}

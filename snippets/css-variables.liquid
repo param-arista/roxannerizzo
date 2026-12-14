@@ -33,7 +33,15 @@
     --color-background: {{ settings.background_color }};
     --color-foreground: {{ settings.foreground_color }};
     --color-muted: {{ settings.muted_color }};
-    --color-accent: {{ settings.accent_color }};
+    {%- comment -%}
+      The accent is used for button fills (with accent text on top) and for
+      small text on the page and on card / alternate backgrounds, so it is
+      darkened just enough to read at 4.5:1 on all of them (ADA / WCAG AA).
+    {%- endcomment -%}
+    {%- capture accent_backgrounds -%}
+      {{- settings.background_color -}},{{- settings.section_alt_color -}},{{- settings.card_color -}},{{- settings.accent_text_color -}}
+    {%- endcapture -%}
+    --color-accent: {% render 'readable-color', color: settings.accent_color, on: accent_backgrounds %};
     --color-accent-text: {{ settings.accent_text_color }};
     --color-dark: {{ settings.dark_color }};
     --color-dark-text: {{ settings.dark_text_color }};

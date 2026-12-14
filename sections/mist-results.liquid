@@ -70,12 +70,14 @@
             endif
             assign default_stage = st.default_stage | plus: 0
             assign group = 'mist-' | append: block.id
+            assign person_before = person | append: ', ' | append: st.label_before
           -%}
           <li class="mist-results__item" {{ block.shopify_attributes }}>
             <figure class="mist-card">
               <mist-compare class="mist-card__compare" style="--pos: 50%;">
                 <div class="mist-card__media mist-card__media--before">
                   {%- if b.image_before != blank -%}
+                    {%- assign img_alt = b.image_before.alt | default: person_before -%}
                     {{
                       b.image_before
                       | image_url: width: 1200
@@ -83,7 +85,7 @@
                         widths: '360, 480, 600, 800, 1000, 1200',
                         sizes: '(max-width: 749px) 85vw, (max-width: 1199px) 45vw, 400px',
                         loading: 'lazy',
-                        alt: b.image_before.alt
+                        alt: img_alt
                     }}
                   {%- else -%}
                     {{ 'image' | placeholder_svg_tag: 'mist-card__placeholder' }}
@@ -103,9 +105,11 @@
                           assign img = b.image_3
                       endcase
                       assign label_index = i | minus: 1
+                      assign person_stage = person | append: ', ' | append: stage_labels[label_index]
                     -%}
                     <div class="mist-card__stage-image" data-stage="{{ i }}">
                       {%- if img != blank -%}
+                        {%- assign img_alt = img.alt | default: person_stage -%}
                         {{
                           img
                           | image_url: width: 1200
@@ -113,7 +117,7 @@
                             widths: '360, 480, 600, 800, 1000, 1200',
                             sizes: '(max-width: 749px) 85vw, (max-width: 1199px) 45vw, 400px',
                             loading: 'lazy',
-                            alt: img.alt
+                            alt: img_alt
                         }}
                       {%- else -%}
                         {{ 'image' | placeholder_svg_tag: 'mist-card__placeholder mist-card__placeholder--after' }}
