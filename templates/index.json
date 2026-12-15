@@ -181,6 +181,7 @@
         "face_2",
         "face_3"
       ],
+      "disabled": true,
       "settings": {
         "eyebrow": "Build your glow",
         "heading": "One mist, two mists, three",
