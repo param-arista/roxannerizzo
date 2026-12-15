@@ -174,12 +174,20 @@
             "name": "",
             "caption": "Deep skin"
           }
+        },
+        "face_tGDwwk": {
+          "type": "face",
+          "settings": {
+            "name": "",
+            "caption": ""
+          }
         }
       },
       "block_order": [
         "face_1",
         "face_2",
-        "face_3"
+        "face_3",
+        "face_tGDwwk"
       ],
       "settings": {
         "eyebrow": "Build your glow",
