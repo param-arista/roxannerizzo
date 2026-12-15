@@ -209,7 +209,7 @@
         "show_arrows": true,
         "show_dots": true,
         "button_label": "Shop Bronze Glow",
-        "button_link": "shopify://collections/all",
+        "button_link": "shopify://collections/shop",
         "alt_background": false,
         "background_color": "",
         "heading_color": "",
