@@ -180,7 +180,11 @@
           "type": "face",
           "settings": {
             "name": "",
-            "caption": "Deep skin"
+            "caption": "Deep skin",
+            "image_before": "shopify://shop_images/deep-skin-3-mists.webp",
+            "image_1": "shopify://shop_images/deep-skin-2-mists.webp",
+            "image_2": "shopify://shop_images/deep-skin-1-mist.webp",
+            "image_3": "shopify://shop_images/deep-skin-before.webp"
           }
         },
         "face_tGDwwk": {
