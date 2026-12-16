@@ -39,9 +39,10 @@
       "settings": {
         "image": "shopify://shop_images/AppointmentGlowBeautyStillLife.webp",
         "side_label": "The personal beauty experience",
-        "eyebrow": "Book an appointment",
-        "heading": "Your time with Roxanne",
-        "text": "<p>Pick a day and time that suits you and tell us a little about what you're looking for. We'll confirm your appointment by email.</p>",
+        "eyebrow": "YOUR PERSONAL BEAUTY EXPERIENCE",
+        "heading": "LET'S CREATE YOUR PERFECT GLOW",
+        "heading_is_page_title": false,
+        "text": "<p>Discover a personalized beauty experience with Roxanne. Book a one-on-one appointment to explore your ideal bronze, get expert guidance, and find the perfect glow for your skin.</p>",
         "phone_placeholder": "(000) 000-0000",
         "phone_required": true,
         "service_label": "Service",
