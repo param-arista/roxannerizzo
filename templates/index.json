@@ -159,10 +159,10 @@
           "settings": {
             "name": "",
             "caption": "Fair skin",
-            "image_before": "shopify://shop_images/fair-skin-before_1.webp",
-            "image_1": "shopify://shop_images/fair-skin-1-mist_1.webp",
-            "image_2": "shopify://shop_images/fair-skin-2-mists_1.webp",
-            "image_3": "shopify://shop_images/fair-skin-3-mists_1.webp"
+            "image_before": "shopify://shop_images/fair-skin-3-mists_1.webp",
+            "image_1": "shopify://shop_images/fair-skin-2-mists_1.webp",
+            "image_2": "shopify://shop_images/fair-skin-1-mist_1.webp",
+            "image_3": "shopify://shop_images/fair-skin-before_1.webp"
           }
         },
         "face_2": {
