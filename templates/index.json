@@ -170,10 +170,10 @@
           "settings": {
             "name": "",
             "caption": "Medium skin",
-            "image_before": "shopify://shop_images/medium-skin-3-mists.webp",
-            "image_1": "shopify://shop_images/medium-skin-2-mists.webp",
-            "image_2": "shopify://shop_images/medium-skin-1-mist.webp",
-            "image_3": "shopify://shop_images/medium-skin-before.webp"
+            "image_before": "shopify://shop_images/medium-skin-before_3b5b1d1b-f26d-441a-a42a-c38211db2f42.webp",
+            "image_1": "shopify://shop_images/medium-skin-1-mist_6662f8bf-ffd3-4b26-b170-91007cb2c6df.webp",
+            "image_2": "shopify://shop_images/medium-skin-2-mists_16643826-b573-41ea-88c1-80778d9346e7.webp",
+            "image_3": "shopify://shop_images/medium-skin-3-mists_30b4c94d-00bc-4cbd-ac0a-f4353c707252.webp"
           }
         },
         "face_3": {
