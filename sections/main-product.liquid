@@ -337,15 +337,29 @@
               {%- endif -%}
 
             {%- when 'collapsible' -%}
-              {%- if block.settings.heading != blank -%}
+              {%- liquid
+                assign tab_field = blank
+                if block.settings.product_field != blank
+                  assign tab_field = product.metafields.custom[block.settings.product_field]
+                endif
+                assign tab_has_content = false
+                if tab_field != blank or block.settings.content != blank or block.settings.page.content != blank
+                  assign tab_has_content = true
+                endif
+              -%}
+              {%- if block.settings.heading != blank and tab_has_content -%}
                 <details class="product__tab" {% if block.settings.open %}open{% endif %} {{ block.shopify_attributes }}>
                   <summary class="product__tab-summary">
                     <span>{{ block.settings.heading | escape }}</span>
                     <svg class="product__tab-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M6 12h12"/><path class="product__tab-plus" d="M12 6v12"/></svg>
                   </summary>
                   <div class="product__tab-content rte">
-                    {{- block.settings.content -}}
-                    {{- block.settings.page.content -}}
+                    {%- if tab_field != blank -%}
+                      {{- tab_field | metafield_tag -}}
+                    {%- else -%}
+                      {{- block.settings.content -}}
+                      {{- block.settings.page.content -}}
+                    {%- endif -%}
                   </div>
                 </details>
               {%- endif -%}
@@ -740,6 +754,18 @@
           "id": "open",
           "label": "Open by default",
           "default": false
+        },
+        {
+          "type": "select",
+          "id": "product_field",
+          "label": "Product's own text",
+          "options": [
+            { "value": "", "label": "None" },
+            { "value": "product_info", "label": "Product info" },
+            { "value": "ingredients", "label": "Ingredients" }
+          ],
+          "default": "",
+          "info": "Shown instead of the content below when the product has this field filled in (Products > product > Metafields). The tab is hidden when there is nothing to show."
         },
         {
           "type": "richtext",

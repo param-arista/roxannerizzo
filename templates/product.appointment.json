@@ -82,7 +82,8 @@
             "heading": "Ingredients",
             "open": false,
             "content": "<p>Paraben, sulfate and phthalate free. Low in DHA, non-comedogenic, 100% vegan and never tested on animals.</p>",
-            "page": ""
+            "page": "",
+            "product_field": "ingredients"
           }
         },
         "shipping": {
@@ -92,6 +93,16 @@
             "heading": "Shipping & returns",
             "open": false,
             "content": "<p>We ship internationally. Shipping is calculated at checkout.</p>",
+            "page": ""
+          }
+        },
+        "product_info": {
+          "type": "collapsible",
+          "settings": {
+            "heading": "Product info",
+            "open": false,
+            "product_field": "product_info",
+            "content": "",
             "page": ""
           }
         }
@@ -106,6 +117,7 @@
         "buy_buttons",
         "highlights",
         "description",
+        "product_info",
         "how_to_use",
         "ingredients",
         "shipping"
