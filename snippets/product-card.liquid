@@ -56,15 +56,10 @@
     {%- else -%}
       {{ 'product-1' | placeholder_svg_tag: 'product-card__placeholder' }}
     {%- endif -%}
-    {%- if badge != blank or sold_out -%}
-      {%- comment -%} Top-right pills: "Sold out" first, then the card's badge {%- endcomment -%}
+    {%- if badge != blank -%}
+      {%- comment -%} Sold out is said in the price slot instead, as on the old Wix shop {%- endcomment -%}
       <div class="product-card__corner">
-        {%- if sold_out -%}
-          <span class="product-card__badge product-card__soldout">{{ 'products.sold_out' | t }}</span>
-        {%- endif -%}
-        {%- if badge != blank -%}
-          <span class="product-card__badge">{{ badge | escape }}</span>
-        {%- endif -%}
+        <span class="product-card__badge">{{ badge | escape }}</span>
       </div>
     {%- endif -%}
     {%- if product != blank -%}
@@ -94,14 +89,16 @@
         {%- endif -%}
       </{{ heading_tag | default: 'h3' }}>
       <p class="product-card__price">
-        {%- if product == blank -%}
+        {%- if sold_out -%}
+          {{ 'products.out_of_stock' | t }}
+        {%- elsif product == blank -%}
           {{ 2300 | money_without_trailing_zeros }}
         {%- elsif product.price_varies -%}
           {{ 'products.price_from' | t: price: price_min }}
         {%- else -%}
           {{ product.price | money_without_trailing_zeros }}
         {%- endif -%}
-        {%- if product.compare_at_price > product.price -%}
+        {%- if sold_out == false and product.compare_at_price > product.price -%}
           <s class="product-card__compare">
             <span class="visually-hidden">{{ 'products.regular_price' | t }}</span>
             {{- product.compare_at_price | money_without_trailing_zeros -}}

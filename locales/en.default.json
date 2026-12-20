@@ -177,6 +177,7 @@
     "quantity_min": "Please enter a quantity of {{ min }} or more.",
     "regular_price": "Regular price",
     "sold_out": "Sold out",
+    "out_of_stock": "Out of stock",
     "placeholder_title": "Product name",
     "rating_out_of": "Rated {{ rating }} out of {{ max }}",
     "review_count": {
