@@ -128,6 +128,46 @@
   color: color-mix(in srgb, var(--color-foreground) 75%, transparent);
 }
 
+.contact-feature__field--full {
+  grid-column: 1 / -1;
+}
+
+.contact-feature__select {
+  display: flex;
+  width: 100%;
+}
+
+.contact-feature__select select.field__input {
+  width: 100%;
+  min-height: 3rem;
+  padding-inline-end: 2.5rem;
+  border: 1px solid rgb(0 0 0 / 0.12);
+  border-block-end-color: var(--color-accent);
+  appearance: none;
+  cursor: pointer;
+}
+
+.contact-feature__phone {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.25rem 0.75rem;
+  color: var(--color-accent);
+}
+
+.contact-feature__phone-label {
+  font-size: 0.875rem;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+
+.contact-feature__phone a {
+  font-size: clamp(1rem, 0.9rem + 0.45vw, 1.25rem);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
 .contact-feature__message {
   resize: vertical;
 }

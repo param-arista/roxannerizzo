@@ -1,7 +1,8 @@
 {% comment %}
   "Let's connect / A conversation with Roxanne": bronze rules above and
   below, a vertical side label, an image, and Shopify's contact form
-  (name, email, phone, message). Submissions arrive at the store's
+  (name, email, phone, an optional "Issue" dropdown, message), plus an
+  optional phone number to call / text. Submissions arrive at the store's
   sender email like any contact form.
 {% endcomment %}
 
@@ -11,6 +12,12 @@
 {%- liquid
   assign heading_id = 'ContactHeading-' | append: section.id
   assign form_id = 'ContactForm-' | append: section.id
+  assign issue_options = section.settings.issue_options | newline_to_br | split: '<br />'
+  assign has_issue = false
+  if section.settings.issue_label != blank and section.settings.issue_options != blank
+    assign has_issue = true
+  endif
+  assign phone_digits = section.settings.phone | remove: ' ' | remove: '(' | remove: ')' | remove: '-' | remove: '.'
 -%}
 
 <section
@@ -51,6 +58,14 @@
         {%- endif -%}
         {%- if section.settings.text != blank -%}
           <div class="contact-feature__text">{{ section.settings.text }}</div>
+        {%- endif -%}
+        {%- if section.settings.phone != blank -%}
+          <p class="contact-feature__phone">
+            {%- if section.settings.phone_label != blank -%}
+              <span class="contact-feature__phone-label">{{ section.settings.phone_label | escape }}</span>
+            {%- endif -%}
+            <a href="tel:{{ phone_digits }}">{{ section.settings.phone | escape }}</a>
+          </p>
         {%- endif -%}
 
         {%- form 'contact', id: form_id, class: 'contact-feature__form', novalidate: 'novalidate' -%}
@@ -140,7 +155,38 @@
             <p class="contact-feature__error" id="{{ form_id }}-phone-error" data-error-for="phone" hidden></p>
           </div>
 
-          <div class="contact-feature__field">
+          {%- if has_issue -%}
+            <div class="contact-feature__field">
+              <label class="contact-feature__label" for="{{ form_id }}-issue">
+                {{- section.settings.issue_label | escape -}}
+                {%- if section.settings.issue_required %}*{% endif -%}
+              </label>
+              <div class="select contact-feature__select">
+                <select
+                  class="field__input"
+                  id="{{ form_id }}-issue"
+                  name="contact[{{ section.settings.issue_label | escape }}]"
+                  {% if section.settings.issue_required %}
+                    required
+                  {% endif %}
+                  data-error-required="{{ 'sections.booking.errors.option_required' | t | escape }}"
+                  aria-describedby="{{ form_id }}-issue-error"
+                >
+                  <option value="">{{ 'sections.booking.choose' | t }}</option>
+                  {%- for raw_issue in issue_options -%}
+                    {%- assign issue = raw_issue | strip -%}
+                    {%- if issue != blank -%}
+                      <option value="{{ issue | escape }}">{{ issue | escape }}</option>
+                    {%- endif -%}
+                  {%- endfor -%}
+                </select>
+                {%- render 'icon', name: 'chevron-right', class: 'select__chevron' -%}
+              </div>
+              <p class="contact-feature__error" id="{{ form_id }}-issue-error" data-error-for="{{ section.settings.issue_label | escape }}" hidden></p>
+            </div>
+          {%- endif -%}
+
+          <div class="contact-feature__field{% if has_issue %} contact-feature__field--full{% endif %}">
             <label class="contact-feature__label" for="{{ form_id }}-message">{{ 'sections.contact.message' | t }}</label>
             <textarea
               class="field__input contact-feature__message"
@@ -205,9 +251,45 @@
     },
     {
       "type": "text",
+      "id": "phone_label",
+      "label": "Phone number label",
+      "default": "Call or text"
+    },
+    {
+      "type": "text",
+      "id": "phone",
+      "label": "Phone number to show",
+      "info": "Shown under the text as a tap-to-call link. Leave empty to hide."
+    },
+    {
+      "type": "header",
+      "content": "Form"
+    },
+    {
+      "type": "text",
       "id": "phone_placeholder",
       "label": "Phone placeholder",
       "default": "(000) 000-0000"
+    },
+    {
+      "type": "text",
+      "id": "issue_label",
+      "label": "Dropdown label",
+      "info": "E.g. \"Issue\". Shown in the email you receive with the visitor's choice. Leave empty to hide the dropdown.",
+      "default": "Issue"
+    },
+    {
+      "type": "textarea",
+      "id": "issue_options",
+      "label": "Dropdown options",
+      "info": "One per line.",
+      "default": "Completing Checkout\nHow to Use Bronze Glow\nMy Recent Order\nOther"
+    },
+    {
+      "type": "checkbox",
+      "id": "issue_required",
+      "label": "Dropdown is required",
+      "default": true
     },
     {
       "type": "text",
