@@ -48,6 +48,13 @@
   endcase
 -%}
 
+{%- comment -%}
+  Tab only reaches controls, so Add to cart also reads the product's name and
+  price ("Add to bag, button, Bronze Glow $49.00"), and a variant change
+  announces the new price in the status line below.
+{%- endcomment -%}
+{%- assign price_amount_id = 'PriceAmount-' | append: section.id -%}
+
 <section
   class="section product product--fit-{{ section.settings.media_fit | default: 'contain' }}"
   data-section-id="{{ section.id }}"
@@ -59,6 +66,8 @@
   aria-label="{{ product.title | escape }}"
 >
   <div class="page-width">
+    {%- assign variant_status_template = 'products.variant_status' | t: variant: '[variant]', price: '[price]' -%}
+    <p class="visually-hidden" aria-live="polite" data-variant-status data-template="{{ variant_status_template | escape }}"></p>
     {%- if section.settings.show_breadcrumbs -%}
       {%- render 'breadcrumbs', current: product.title -%}
     {%- endif -%}
@@ -95,6 +104,9 @@
               {%- render 'icon', name: 'chevron-right' -%}
               <span class="visually-hidden">{{ 'products.next_media' | t }}</span>
             </button>
+            {%- comment -%} Screen readers hear "Image 2 of 4" after an arrow or thumbnail is used {%- endcomment -%}
+            {%- assign status_template = 'products.media_status' | t: index: '[index]', count: '[count]' -%}
+            <p class="visually-hidden" aria-live="polite" data-gallery-status data-template="{{ status_template | escape }}"></p>
           {%- endif -%}
         </div>
 
@@ -135,7 +147,7 @@
               {%- endif -%}
 
             {%- when 'title' -%}
-              <h1 class="product__title" {{ block.shopify_attributes }}>{{ product.title | escape }}</h1>
+              <h1 class="product__title" id="ProductTitle-{{ section.id }}" {{ block.shopify_attributes }}>{{ product.title | escape }}</h1>
 
             {%- when 'rating' -%}
               {%- assign rating = product.metafields.reviews.rating.value -%}
@@ -156,7 +168,7 @@
 
             {%- when 'price' -%}
               <div class="product__price" id="Price-{{ section.id }}" data-swap {{ block.shopify_attributes }}>
-                {%- render 'price', variant: current_variant, class: 'price--large' -%}
+                {%- render 'price', variant: current_variant, class: 'price--large', id: price_amount_id -%}
                 {%- if cart.taxes_included or shop.shipping_policy.body != blank -%}
                   <p class="product__tax">
                     {%- if cart.taxes_included -%}{{ 'products.taxes_included' | t }} {% endif -%}
@@ -279,6 +291,7 @@
                     name="add"
                     id="AddButton-{{ section.id }}"
                     class="button button--full product__add"
+                    aria-describedby="ProductTitle-{{ section.id }} {{ price_amount_id }}"
                     data-swap
                     {% unless can_buy %}
                       disabled

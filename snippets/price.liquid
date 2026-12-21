@@ -5,6 +5,7 @@
   @param {variant} [variant] - The variant to price (product page, cart)
   @param {product} [product] - Used when no variant is given (lowest price)
   @param {string} [class] - Extra classes
+  @param {string} [id] - Element id (e.g. for aria-describedby)
 
   @example
   {% render 'price', variant: product.selected_or_first_available_variant %}
@@ -26,7 +27,7 @@
   endif
 -%}
 
-<div class="price{% if on_sale %} price--sale{% endif %} {{ class }}">
+<div class="price{% if on_sale %} price--sale{% endif %} {{ class }}"{% if id != blank %} id="{{ id }}"{% endif %}>
   {%- if on_sale -%}
     <span class="visually-hidden">{{ 'products.sale_price' | t }}</span>
   {%- endif -%}

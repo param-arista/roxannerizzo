@@ -35,6 +35,17 @@
     assign url = null
   endif
   assign heading_id = 'CardTitle-' | append: card_id
+  assign price_id = 'CardPrice-' | append: card_id
+  assign button_id = 'CardButton-' | append: card_id
+  comment
+    On Tab only the title link is reached (the button below is the same
+    link, drawn over by the card-wide link), so the link also reads the
+    price and the button's words: "Bronze Glow, link, $49.00 Shop Now".
+  endcomment
+  assign link_described_by = price_id
+  if button_label != blank
+    assign link_described_by = link_described_by | append: ' ' | append: button_id
+  endif
   assign sold_out = false
   if product != blank and product.available == false
     assign sold_out = true
@@ -83,12 +94,12 @@
     <div class="product-card__row">
       <{{ heading_tag | default: 'h3' }} class="product-card__title" id="{{ heading_id }}">
         {%- if url -%}
-          <a class="product-card__link" href="{{ url }}">{{ title | escape }}</a>
+          <a class="product-card__link" href="{{ url }}" aria-describedby="{{ link_described_by }}">{{ title | escape }}</a>
         {%- else -%}
           {{ title | escape }}
         {%- endif -%}
       </{{ heading_tag | default: 'h3' }}>
-      <p class="product-card__price">
+      <p class="product-card__price" id="{{ price_id }}">
         {%- if sold_out -%}
           {{ 'products.out_of_stock' | t }}
         {%- elsif product == blank -%}
@@ -119,7 +130,7 @@
 
     {%- if button_label != blank -%}
       {%- if url -%}
-        <a class="button product-card__button" href="{{ url }}" tabindex="-1" aria-hidden="true">{{ button_label | escape }}</a>
+        <a class="button product-card__button" id="{{ button_id }}" href="{{ url }}" tabindex="-1" aria-hidden="true">{{ button_label | escape }}</a>
       {%- else -%}
         <span class="button product-card__button" aria-hidden="true">{{ button_label | escape }}</span>
       {%- endif -%}

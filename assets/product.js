@@ -146,14 +146,33 @@
           return index < 0 ? 0 : index;
         }
 
+        // The arrows wrap around (last -> first), so they are never disabled:
+        // a disabled button keeps focus and NVDA reads it as "unavailable".
         go(direction) {
-          const index = Math.min(this.slides.length - 1, Math.max(0, this.activeIndex + direction));
+          const count = this.slides.length;
+          const index = (this.activeIndex + direction + count) % count;
           this.scrollTo(this.slides[index]);
+          this.announce(index);
         }
 
-        show(mediaId) {
+        show(mediaId, { announce = true } = {}) {
           const slide = this.slides.find((s) => s.dataset.mediaId === String(mediaId));
-          if (slide) this.scrollTo(slide);
+          if (!slide) return;
+          this.scrollTo(slide);
+          if (announce) this.announce(this.slides.indexOf(slide));
+        }
+
+        announce(index) {
+          const status = this.querySelector('[data-gallery-status]');
+          if (!status) return;
+          const text = (status.dataset.template || '')
+            .replace('[index]', index + 1)
+            .replace('[count]', this.slides.length);
+          // Clear first so the same text is read again
+          status.textContent = '';
+          requestAnimationFrame(() => {
+            status.textContent = text;
+          });
         }
 
         scrollTo(slide) {
@@ -176,9 +195,6 @@
               thumb.removeAttribute('aria-current');
             }
           });
-          const index = this.slides.indexOf(slide);
-          if (this.prev) this.prev.disabled = index <= 0;
-          if (this.next) this.next.disabled = index >= this.slides.length - 1;
         }
       }
     );
@@ -192,6 +208,28 @@
         connectedCallback() {
           this.addEventListener('change', (event) => {
             if (event.target.matches('.option__input')) this.onChange(event.target);
+          });
+        }
+
+        // Read the new variant and price once the swap is done ("Light selected. $49.00").
+        announceVariant(section) {
+          const status = section.querySelector('[data-variant-status]');
+          const price = section.querySelector('.product__price .price');
+          if (!status || !price) return;
+          const variant = [...this.querySelectorAll('.option__input:checked')].map((el) => el.value).join(' / ');
+          // Join the text pieces with spaces ("Sale price $45.00 Regular price $50.00")
+          const walker = document.createTreeWalker(price, NodeFilter.SHOW_TEXT, {
+            acceptNode: (node) =>
+              node.parentElement.closest('[aria-hidden="true"]') ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT,
+          });
+          const parts = [];
+          while (walker.nextNode()) parts.push(walker.currentNode.textContent.trim());
+          const priceText = parts.filter(Boolean).join(' ');
+          status.textContent = '';
+          requestAnimationFrame(() => {
+            status.textContent = (status.dataset.template || '')
+              .replace('[variant]', variant)
+              .replace('[price]', priceText);
           });
         }
 
@@ -230,8 +268,9 @@
               window.history.replaceState({}, '', `${window.location.pathname}?${params}`);
             }
             if (picker?.dataset.variantMediaId) {
-              section.querySelector('media-gallery')?.show(picker.dataset.variantMediaId);
+              section.querySelector('media-gallery')?.show(picker.dataset.variantMediaId, { announce: false });
             }
+            this.announceVariant(section);
           } catch (error) {
             if (error.name !== 'AbortError') window.location.assign(`${this.dataset.productUrl}`);
           } finally {
