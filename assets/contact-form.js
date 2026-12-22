@@ -57,6 +57,7 @@
   const init = (form) => {
     if (form.dataset.validateReady) return;
     form.dataset.validateReady = 'true';
+    form.addEventListener('formdata', dropEmptyFields);
 
     let t = {};
     try {
@@ -132,6 +133,20 @@
       },
       true
     );
+  };
+
+  // Shopify's email lists every field it receives, blank ones too ("Phone:"
+  // with nothing under it). Leave empty fields out of what is sent. Done on
+  // the form data, not by disabling inputs, so the form stays editable if
+  // the visitor closes the CAPTCHA and comes back.
+  const dropEmptyFields = (event) => {
+    const data = event.formData;
+    const entries = [...data.entries()];
+    const blank = ([key, value]) =>
+      /^contact\[/.test(key) && key !== 'contact[email]' && typeof value === 'string' && !value.trim();
+    if (!entries.some(blank)) return;
+    new Set(entries.map(([key]) => key)).forEach((key) => data.delete(key));
+    entries.filter((entry) => !blank(entry)).forEach(([key, value]) => data.append(key, value));
   };
 
   const initAll = () => document.querySelectorAll(FORMS).forEach(init);
