@@ -1,0 +1,71 @@
+{%- comment -%}
+  Instafeed (app block) "Shoppable" strip: the app calls play() on every one
+  of its 20 reels as soon as the page opens — far below the fold and mostly
+  off-screen inside the strip — so the browser downloaded every video
+  (40–120 MB per homepage visit; preload="none" doesn't help once play() is
+  called).
+
+  This lets a strip video play only while it's actually on screen (the
+  IntersectionObserver also counts the strip's own clipping, so posts
+  scrolled out of the strip sideways count as hidden), and pauses it when it
+  leaves. A pause the app asks for (its own pause button) is remembered, so
+  it doesn't restart on its own. Other videos on the site are untouched.
+
+  Inline and before content_for_header: the app script is loaded async by
+  Shopify and can run before theme.js. Selector is the app's own markup
+  (Instafeed version of 2026-12-22) — recheck after an Instafeed update.
+{%- endcomment -%}
+<script>
+  (function () {
+    if (!('IntersectionObserver' in window)) return;
+    var proto = HTMLMediaElement.prototype;
+    var nativePlay = proto.play;
+    var nativePause = proto.pause;
+    var observer;
+    var watched = new WeakSet();
+
+    function inStrip(media) {
+      return media instanceof HTMLVideoElement && media.closest && media.closest('.instafeed-shoppable');
+    }
+
+    function watch(video) {
+      if (watched.has(video)) return;
+      watched.add(video);
+      observer =
+        observer ||
+        new IntersectionObserver(
+          function (entries) {
+            entries.forEach(function (entry) {
+              var v = entry.target;
+              v.__tfOnScreen = entry.isIntersecting;
+              if (entry.isIntersecting) {
+                if (v.__tfWantsPlay) {
+                  var started = nativePlay.call(v);
+                  if (started && started.catch) started.catch(function () {});
+                }
+              } else if (!v.paused) {
+                v.__tfOwnPause = true;
+                nativePause.call(v);
+                v.__tfOwnPause = false;
+              }
+            });
+          },
+          { threshold: 0.2 }
+        );
+      observer.observe(video);
+    }
+
+    proto.play = function () {
+      if (!inStrip(this)) return nativePlay.apply(this, arguments);
+      this.__tfWantsPlay = true;
+      watch(this);
+      if (this.__tfOnScreen) return nativePlay.apply(this, arguments);
+      return Promise.resolve();
+    };
+
+    proto.pause = function () {
+      if (!this.__tfOwnPause && inStrip(this)) this.__tfWantsPlay = false;
+      return nativePause.apply(this, arguments);
+    };
+  })();
+</script>
