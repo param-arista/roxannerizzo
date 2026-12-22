@@ -493,3 +493,25 @@ a.pagination__item:hover {
   background-color: #000;
   color: #fff;
 }
+
+/* Instafeed (app block) "Shoppable" strip: the focusable post
+   (.instafeed-shoppable__media) does get an outline, but the video / image
+   inside it sits on its own layer and covers it, so keyboard users saw no
+   focus at all. Draw the ring on a layer above the media, inside the card.
+   Selectors are the app's own markup (Instafeed version of 2026-12-22) —
+   recheck after an Instafeed update. */
+.instafeed-shoppable__media:focus-visible {
+  outline: none !important;
+  box-shadow: none !important;
+}
+
+.instafeed-shoppable__media:focus-visible::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  border: 3px solid var(--color-foreground);
+  border-radius: 6px;
+  box-shadow: inset 0 0 0 2px #fff;
+  pointer-events: none;
+}

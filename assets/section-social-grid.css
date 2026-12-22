@@ -91,8 +91,28 @@
 }
 
 .social-grid__post-link {
+  position: relative;
   display: block;
   height: 100%;
+}
+
+/* Keyboard focus: the post clips its overflow (rounded corners), which hid the
+   theme's outer ring completely. Draw the ring inside the post instead, above
+   the image: dark band with a white inner band so it shows on any photo. */
+.social-grid__post-link:focus-visible {
+  outline: none !important;
+  box-shadow: none;
+}
+
+.social-grid__post-link:focus-visible::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  border: 3px solid var(--color-foreground);
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 2px #fff;
+  pointer-events: none;
 }
 
 .social-grid__post img,
