@@ -46,8 +46,27 @@
     {%- if item.vendor != blank and vendor_key != shop_key and compact == false -%}
       <p class="cart-line__vendor">{{ item.vendor | escape }}</p>
     {%- endif -%}
+    {%- comment -%}
+      Screen readers moving by Tab go title → quantity → Remove and never
+      reached the printed prices, so the price is read with the title link;
+      the printed prices below are hidden from them so nothing is read twice.
+    {%- endcomment -%}
+    {%- liquid
+      assign sr_each = item.final_price | money
+      assign sr_line = item.final_line_price | money
+    -%}
     <h3 class="cart-line__title">
-      <a href="{{ item.url }}">{{ title | escape }}</a>
+      <a href="{{ item.url }}">
+        <span class="cart-line__name">{{ title | escape }}</span>
+        <span class="visually-hidden" data-cart-line-price>
+          {%- if item.original_price > item.final_price -%}
+            , {{ 'products.regular_price' | t }} {{ item.original_price | money }}, {{ 'products.sale_price' | t }}
+          {%- else -%}
+            ,
+          {%- endif %}
+          {{ 'cart.each' | t: price: sr_each }}, {{ 'cart.quantity' | t }} {{ item.quantity }}, {{ 'cart.line_total' | t }} {{ sr_line -}}
+        </span>
+      </a>
     </h3>
 
     {%- unless item.product.has_only_default_variant -%}
@@ -88,7 +107,7 @@
     {%- endif -%}
 
     {%- if compact == false -%}
-      <p class="cart-line__each">
+      <p class="cart-line__each" aria-hidden="true">
         {%- if item.original_price > item.final_price -%}
           <s class="cart-line__was"><span class="visually-hidden">{{ 'products.regular_price' | t }}</span>{{ item.original_price | money }}</s>
         {%- endif -%}
@@ -125,7 +144,7 @@
     </div>
   </div>
 
-  <div class="cart-line__total">
+  <div class="cart-line__total" aria-hidden="true">
     {%- if item.original_line_price > item.final_line_price -%}
       <s class="cart-line__was"><span class="visually-hidden">{{ 'products.regular_price' | t }}</span>{{ item.original_line_price | money }}</s>
     {%- endif -%}

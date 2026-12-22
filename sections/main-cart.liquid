@@ -71,7 +71,7 @@
               </ul>
             {%- endif -%}
 
-            <p class="cart-summary__row cart-summary__total">
+            <p class="cart-summary__row cart-summary__total" id="CartTotal-{{ section.id }}">
               <span>{{ 'cart.total' | t }}</span>
               <span>{{ cart.total_price | money_with_currency }}</span>
             </p>
@@ -87,7 +87,7 @@
               </details>
             {%- endif -%}
 
-            <button type="submit" name="checkout" class="button button--full">{{ 'cart.checkout' | t }}</button>
+            <button type="submit" name="checkout" class="button button--full" aria-describedby="CartTotal-{{ section.id }}">{{ 'cart.checkout' | t }}</button>
 
             {%- if settings.cart_show_dynamic_checkout and additional_checkout_buttons -%}
               <div class="cart-summary__accelerated">{{ content_for_additional_checkout_buttons }}</div>

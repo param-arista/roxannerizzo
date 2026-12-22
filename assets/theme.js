@@ -348,7 +348,7 @@
           if (!line) return;
           let box = line.querySelector('[data-cart-confirm]');
           if (!box) {
-            const title = line.querySelector('.cart-line__title')?.textContent.trim() || '';
+            const title = line.querySelector('.cart-line__name')?.textContent.trim() || '';
             const question = (theme.strings.removeConfirm || '').replace('[title]', title);
             box = document.createElement('div');
             box.className = 'cart-line__confirm';
@@ -388,6 +388,18 @@
 
         async update(key, quantity, source) {
           const focusedId = document.activeElement?.id;
+          // The re-render replaces the lines, and the − / + buttons have no id: remember the
+          // line (by its key) and which control had focus, so focus can go back to it.
+          const active = document.activeElement;
+          const activeLine = active?.closest?.('.cart-line');
+          let control = null;
+          if (active?.matches?.('.quantity__button')) control = `.quantity__button[name="${active.name}"]`;
+          else if (active?.matches?.('.quantity__input')) control = '.quantity__input';
+          const restore = activeLine && control && {
+            key: activeLine.dataset.key,
+            control,
+            inDrawer: Boolean(active.closest('cart-drawer')),
+          };
           const line = source.closest('.cart-line');
           const notice = this.notice || '';
           this.notice = '';
@@ -415,14 +427,25 @@
             }
             if (data.item_count === 0 && data.note) clearCartNote();
             renderCartSections(data.sections);
+            let freshLine = null;
+            let refocus = null;
+            if (restore) {
+              const scope = restore.inDrawer ? document.querySelector('cart-drawer') : document.querySelector('.main-cart');
+              freshLine = [...(scope?.querySelectorAll('.cart-line') || [])].find((el) => el.dataset.key === restore.key);
+              refocus = freshLine?.querySelector(restore.control) || null;
+              if (refocus && (refocus.disabled || refocus.hidden)) refocus = freshLine.querySelector('.quantity__input');
+            }
+            if (!refocus && focusedId) refocus = document.getElementById(focusedId);
             if (notice) {
               // This element may have been swapped out by the render: show it in the fresh one(s).
               document.querySelectorAll('cart-items').forEach((el) => el.setError?.(notice));
               announce(notice);
             } else {
-              announce(theme.strings.cartUpdated);
+              // Say the line's new quantity and total too, so the change can be checked by ear.
+              const name = freshLine?.querySelector('.cart-line__name')?.textContent.trim();
+              const price = freshLine?.querySelector('[data-cart-line-price]')?.textContent.trim();
+              announce(name && price ? `${theme.strings.cartUpdated} ${name}${price}` : theme.strings.cartUpdated);
             }
-            const refocus = focusedId && document.getElementById(focusedId);
             if (refocus) refocus.focus();
             else {
               const heading = document.querySelector('.cart-drawer__dialog[open] .cart-drawer__heading, .main-cart .page-header__title');
