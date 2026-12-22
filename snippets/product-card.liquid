@@ -35,21 +35,48 @@
     assign url = null
   endif
   assign heading_id = 'CardTitle-' | append: card_id
-  assign price_id = 'CardPrice-' | append: card_id
   assign button_id = 'CardButton-' | append: card_id
-  comment
-    On Tab only the title link is reached (the button below is the same
-    link, drawn over by the card-wide link), so the link also reads the
-    price and the button's words: "Bronze Glow, link, $49.00 Shop Now".
-  endcomment
-  assign link_described_by = price_id
-  if button_label != blank
-    assign link_described_by = link_described_by | append: ' ' | append: button_id
-  endif
   assign sold_out = false
   if product != blank and product.available == false
     assign sold_out = true
   endif
+  assign on_sale = false
+  if sold_out == false and product.compare_at_price > product.price
+    assign on_sale = true
+  endif
+  comment
+    The price is said inside the title link, so every way NVDA reaches the
+    card reads it: Tab, heading keys (H) and the links list ("Bronze Glow,
+    $49.00"). aria-describedby alone was skipped by NVDA. The price printed
+    beside the title is hidden from screen readers so it isn't read twice.
+  endcomment
+  capture price_text
+    if sold_out
+      echo 'products.out_of_stock' | t
+    elsif product == blank
+      echo 2300 | money_without_trailing_zeros
+    elsif product.price_varies
+      echo 'products.price_from' | t: price: price_min
+    else
+      echo product.price | money_without_trailing_zeros
+    endif
+  endcapture
+  capture price_spoken
+    if on_sale
+      echo 'products.sale_price' | t | append: ' '
+    endif
+    echo price_text
+    if on_sale
+      echo ', '
+      echo 'products.regular_price' | t | append: ' '
+      echo product.compare_at_price | money_without_trailing_zeros
+    endif
+  endcapture
+  comment
+    On Tab only the title link is reached (the button below is the same
+    link, drawn over by the card-wide link), so the link also reads the
+    button's words: "Bronze Glow, $49.00, link, Shop Now".
+  endcomment
 -%}
 
 <article class="product-card{% if sold_out %} product-card--sold-out{% endif %}" aria-labelledby="{{ heading_id }}">
@@ -94,24 +121,19 @@
     <div class="product-card__row">
       <{{ heading_tag | default: 'h3' }} class="product-card__title" id="{{ heading_id }}">
         {%- if url -%}
-          <a class="product-card__link" href="{{ url }}" aria-describedby="{{ link_described_by }}">{{ title | escape }}</a>
+          <a class="product-card__link" href="{{ url }}"{% if button_label != blank %} aria-describedby="{{ button_id }}"{% endif %}>
+            {{- title | escape -}}
+            <span class="visually-hidden">, {{ price_spoken | strip -}}
+          </span></a>
         {%- else -%}
           {{ title | escape }}
+          <span class="visually-hidden">, {{ price_spoken | strip }}</span>
         {%- endif -%}
       </{{ heading_tag | default: 'h3' }}>
-      <p class="product-card__price" id="{{ price_id }}">
-        {%- if sold_out -%}
-          {{ 'products.out_of_stock' | t }}
-        {%- elsif product == blank -%}
-          {{ 2300 | money_without_trailing_zeros }}
-        {%- elsif product.price_varies -%}
-          {{ 'products.price_from' | t: price: price_min }}
-        {%- else -%}
-          {{ product.price | money_without_trailing_zeros }}
-        {%- endif -%}
-        {%- if sold_out == false and product.compare_at_price > product.price -%}
+      <p class="product-card__price" aria-hidden="true">
+        {{- price_text | strip -}}
+        {%- if on_sale -%}
           <s class="product-card__compare">
-            <span class="visually-hidden">{{ 'products.regular_price' | t }}</span>
             {{- product.compare_at_price | money_without_trailing_zeros -}}
           </s>
         {%- endif -%}
