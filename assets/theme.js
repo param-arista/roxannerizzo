@@ -10,6 +10,7 @@
  *   <sticky-header>      sticky / hide-on-scroll header, solid once scrolled
  *   <announcement-bar>   one-at-a-time message slider (arrows + autoplay)
  *   <quick-view-modal>   product quick view from a card's Quick view button
+ *   Instafeed slider     a post reached with Tab is scrolled fully into view
  */
 (() => {
   const theme = window.theme || { routes: {}, strings: {} };
@@ -171,6 +172,48 @@
       headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
       body: JSON.stringify({ note: '' }),
     }).catch(() => {});
+
+  /**
+   * Instafeed (app block) "Shoppable" slider: its posts are focusable but the
+   * app doesn't scroll a post reached with Tab into view, so focus landed on
+   * posts cut off at the edges. Scroll the track until the focused post is
+   * fully inside it (the app pauses its drift while a post has focus).
+   * Measured against the Instafeed version of 2026-12-22.
+   * Selectors are the app's own markup — recheck after an Instafeed update.
+   */
+  document.addEventListener('focusin', (event) => {
+    const post = event.target.closest?.('.instafeed-shoppable__card');
+    const track = post?.closest('.instafeed-shoppable__track');
+    if (!track) return;
+    const reveal = () => {
+      if (document.activeElement !== event.target) return;
+      const box = track.getBoundingClientRect();
+      const left = Math.max(box.left, 0);
+      const right = Math.min(box.right, document.documentElement.clientWidth);
+      const rect = post.getBoundingClientRect();
+      const margin = 8;
+      let delta = 0;
+      if (rect.left < left) delta = rect.left - left - margin;
+      else if (rect.right > right) delta = rect.right - right + margin;
+      if (rect.width > right - left) delta = rect.left - left;
+      if (!delta) return;
+      const before = track.scrollLeft;
+      track.scrollLeft += delta;
+      // The drift is a translateX on every post; at either end of the track
+      // scrolling can't move far enough, so shift that offset by the rest.
+      const rest = delta - (track.scrollLeft - before);
+      if (Math.abs(rest) < 1) return;
+      for (const card of track.children) {
+        const match = /translate3d\((-?[\d.]+)px/.exec(card.style.transform);
+        const x = match ? parseFloat(match[1]) : 0;
+        card.style.transform = `translate3d(${x - rest}px, 0px, 0px)`;
+      }
+    };
+    // Again shortly after: the app's drift can still move the post as focus lands
+    requestAnimationFrame(reveal);
+    window.setTimeout(reveal, 150);
+    window.setTimeout(reveal, 400);
+  });
 
   /* ---------- <cart-drawer> ---------- */
   if (!customElements.get('cart-drawer')) {
@@ -893,14 +936,45 @@
             if (panel) panel.style.setProperty('--drawer-top', `${bottom}px`);
           };
 
+          // Mobile menu keyboard: Escape closes it (focus back on the menu
+          // button) and Tab / Shift+Tab stay inside the menu while it's open,
+          // instead of reaching the logo, icons and page behind it.
+          this.onKeydown = (event) => {
+            if (!this.drawer?.open) return;
+            const summary = this.drawer.querySelector('summary');
+            if (event.key === 'Escape') {
+              event.preventDefault();
+              this.drawer.open = false;
+              summary?.focus();
+              return;
+            }
+            if (event.key !== 'Tab') return;
+            const items = [summary, ...this.drawer.querySelectorAll('.header__drawer-panel a[href], .header__drawer-panel button')].filter(
+              (el) => el && el.getClientRects().length
+            );
+            if (!items.length) return;
+            const first = items[0];
+            const last = items[items.length - 1];
+            const inside = this.drawer.contains(document.activeElement);
+            if (event.shiftKey && (document.activeElement === first || !inside)) {
+              event.preventDefault();
+              last.focus();
+            } else if (!event.shiftKey && (document.activeElement === last || !inside)) {
+              event.preventDefault();
+              first.focus();
+            }
+          };
+
           window.addEventListener('scroll', this.onScroll, { passive: true });
           this.drawer?.addEventListener('toggle', this.onToggle);
+          document.addEventListener('keydown', this.onKeydown);
           this.update();
         }
 
         disconnectedCallback() {
           window.removeEventListener('scroll', this.onScroll);
           this.drawer?.removeEventListener('toggle', this.onToggle);
+          document.removeEventListener('keydown', this.onKeydown);
           this.section?.classList.remove('is-scrolled', 'is-hidden');
         }
 

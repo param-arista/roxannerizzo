@@ -146,6 +146,17 @@ main:focus-visible,
   border: 0;
 }
 
+/* Shopify's hCaptcha badge (contact / newsletter forms) sits mostly off the
+   right edge and only slides out on hover; bring it on screen while its
+   Privacy / Terms links have keyboard focus. */
+#shop-hcaptcha-badge-container:focus-within {
+  left: auto !important;
+  right: 0 !important;
+  width: max-content !important;
+  max-width: 100vw;
+  transform: none !important;
+}
+
 .skip-link {
   position: absolute;
   inset-block-start: 0.5rem;
