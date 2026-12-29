@@ -63,34 +63,6 @@
           "type": "description",
           "settings": {}
         },
-        "how_to_use": {
-          "type": "collapsible",
-          "settings": {
-            "heading": "How to use",
-            "open": false,
-            "content": "<p>Shake well. Hold 8–10 inches from skin and mist evenly with the 360° nozzle. Build in light layers to your preferred depth of bronze. Wear alone, over makeup, or as a setting spray.</p>",
-            "page": ""
-          }
-        },
-        "ingredients": {
-          "type": "collapsible",
-          "settings": {
-            "heading": "Ingredients",
-            "open": false,
-            "content": "<p>Paraben, sulfate and phthalate free. Low in DHA, non-comedogenic, 100% vegan and never tested on animals.</p>",
-            "page": "",
-            "product_field": "ingredients"
-          }
-        },
-        "shipping": {
-          "type": "collapsible",
-          "settings": {
-            "heading": "Shipping & returns",
-            "open": false,
-            "content": "<p>We ship internationally. Shipping is calculated at checkout.</p>",
-            "page": ""
-          }
-        },
         "product_info": {
           "type": "collapsible",
           "settings": {
@@ -98,6 +70,38 @@
             "open": false,
             "product_field": "product_info",
             "content": "",
+            "page": ""
+          }
+        },
+        "how_to_use": {
+          "type": "collapsible",
+          "disabled": true,
+          "settings": {
+            "heading": "How to use",
+            "open": false,
+            "product_field": "",
+            "content": "<p>Shake well. Hold 8–10 inches from skin and mist evenly with the 360° nozzle. Build in light layers to your preferred depth of bronze. Wear alone, over makeup, or as a setting spray.</p>",
+            "page": ""
+          }
+        },
+        "ingredients": {
+          "type": "collapsible",
+          "disabled": true,
+          "settings": {
+            "heading": "Ingredients",
+            "open": false,
+            "product_field": "ingredients",
+            "content": "<p>Paraben, sulfate and phthalate free. Low in DHA, non-comedogenic, 100% vegan and never tested on animals.</p>",
+            "page": ""
+          }
+        },
+        "shipping": {
+          "type": "collapsible",
+          "settings": {
+            "heading": "Shipping & returns",
+            "open": false,
+            "product_field": "",
+            "content": "<p>We ship internationally. Shipping is calculated at checkout.</p>",
             "page": ""
           }
         }
@@ -124,6 +128,7 @@
         "media_max_height": 620,
         "media_max_height_mobile": 420,
         "media_background": "#ffffff",
+        "media_match_background": true,
         "media_border_width": 1,
         "media_border_color": "#e1dcd6",
         "media_radius": 4,
