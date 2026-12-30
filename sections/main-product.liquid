@@ -29,6 +29,16 @@
   if combination_missing
     assign can_buy = false
   endif
+  capture coming_soon
+    render 'coming-soon', product: product, variant: current_variant
+  endcapture
+  assign coming_soon = coming_soon | strip
+  if combination_missing
+    assign coming_soon = ''
+  endif
+  if coming_soon == 'true'
+    assign can_buy = false
+  endif
   assign no_qty = true
   if can_buy
     assign no_qty = false
@@ -300,6 +310,8 @@
                     <span data-add-label>
                       {%- if current_variant == null or combination_missing -%}
                         {{ 'products.unavailable' | t }}
+                      {%- elsif coming_soon == 'true' -%}
+                        {{ 'products.coming_soon' | t }}
                       {%- elsif current_variant.available -%}
                         {{ 'products.add_to_cart' | t }}
                       {%- else -%}
@@ -419,6 +431,8 @@
       >
         {%- if combination_missing or current_variant == null -%}
           {{ 'products.unavailable' | t }}
+        {%- elsif coming_soon == 'true' -%}
+          {{ 'products.coming_soon' | t }}
         {%- elsif current_variant.available -%}
           {{ 'products.add_to_cart' | t }}
         {%- else -%}

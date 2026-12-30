@@ -1,0 +1,33 @@
+{% doc %}
+  Outputs "true" when Add to bag must be replaced by a disabled "Coming soon"
+  button: the product has a "Coming soon" badge (metafield custom.badges) AND
+  the variant's tracked stock is below 1. Otherwise outputs nothing.
+
+  Applies even when the variant is set to "Continue selling when out of stock".
+  A variant whose stock isn't tracked has no quantity, so it stays buyable.
+
+  @param {product} product - The product
+  @param {variant} [variant] - The selected variant
+
+  @example
+  {% capture coming_soon %}{% render 'coming-soon', product: product, variant: current_variant %}{% endcapture %}
+{% enddoc %}
+
+{%- liquid
+  assign has_badge = false
+  for badge in product.metafields.custom.badges.value
+    assign label = badge.label.value | downcase | replace: '-', ' ' | strip
+    if label == 'coming soon'
+      assign has_badge = true
+      break
+    endif
+  endfor
+
+  if has_badge and variant != blank
+    if variant.available == false
+      echo 'true'
+    elsif variant.inventory_management != blank and variant.inventory_quantity < 1
+      echo 'true'
+    endif
+  endif
+-%}
